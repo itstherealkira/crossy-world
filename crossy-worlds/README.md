@@ -70,7 +70,7 @@ Het selectiemenu is één horizontale, Crossy-Road-achtige carousel: alle charac
 Zie `assets/collection-core.js`, `collection.js`, `grabbel-machine.js`, `limited-gate.js` en `styles/collection.css`. Haal 350 m in een Closed Map, open de Grabbel Machine via pauze of game over en win Limited Characters (Lewis, Glitch, Missha, Nova, Necro, Layla). Opslag: `cw-limited-v1`, `cw-grabbel-best-v1`, `cw-grabbel-seen-v1`.
 
 ## Starten
-Geen buildstap. Start `python3 -m http.server 8889` in deze map en open `http://localhost:8889/minigames` (of `/` voor de introductiepagina). Op Netlify wordt de map direct gepubliceerd; GitHub Pages publiceert deze map via de workflow `.github/workflows/pages.yml`. De voortgangs-API (`/api/progress`) is niet meegeleverd; zonder die API werkt de game in offline-modus.
+Geen buildstap. Start `python3 -m http.server 8889` in deze map en open `http://localhost:8889/` voor de game. GitHub Pages publiceert de Teken AI-pagina uit `document/` op de site-root en deze game onder `/minigames/`, zodat de ingebedde minigame en de link naar volledig scherm allebei werken. De voortgangs-API (`/api/progress`) is niet meegeleverd; zonder die API werkt de game in offline-modus.
 
 ## Taiga · THE LAST NIGHT
 Kies Taiga in het carousel en druk op Play: eerst zijn cinematische intro (Skip/Esc), daarna zijn platform-fighter-gamemode met loading screen, Singleplayer (Akuma → Kage) en lokale Multiplayer. Besturing P1: WASD, J aanval (K trap), U Death Note, I appel, O finisher; P2: pijltjes + . , ; ' /. Op telefoon: joystick + knoppen (landscape). Zie `AGENTS.md` → "Taiga · THE LAST NIGHT".
