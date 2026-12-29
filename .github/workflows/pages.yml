@@ -50,6 +50,8 @@ jobs:
               if updated != original:
                   path.write_text(updated)
           PY
+          test -s _site/index.html
+          test -s _site/minigames/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
