@@ -1,0 +1,137 @@
+/* Choso: Cursed Shibuya open map overlay */
+html.choso-open, html.choso-open body { overflow: hidden; }
+
+.choso-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #0b0812; color: #efe6ff;
+  font-family: "DM Sans", sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.choso-overlay .cs-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.choso-overlay button { font: inherit; cursor: pointer; }
+
+/* HUD */
+.cs-hud { position: absolute; pointer-events: none; }
+.cs-hud button { pointer-events: auto; }
+.cs-top { top: 12px; left: 12px; right: 12px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.cs-who { display: flex; gap: 10px; align-items: center; background: rgba(14,8,26,.78); border: 1px solid rgba(255,59,78,.35); border-radius: 12px; padding: 8px 12px 8px 8px; backdrop-filter: blur(6px); }
+.cs-badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ff5a66, #8a0f1d); font: 800 20px "Barlow Condensed", sans-serif; color: #fff; box-shadow: 0 0 14px rgba(255,46,63,.55); }
+.cs-bars { width: min(230px, 42vw); }
+.cs-name { font: 800 15px "Barlow Condensed", sans-serif; letter-spacing: .08em; margin-bottom: 4px; }
+.cs-name small { font-weight: 500; letter-spacing: .02em; color: #b9a8d6; }
+.cs-bar { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.cs-bar + .cs-bar { margin-top: 4px; height: 5px; }
+.cs-bar span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width .12s; }
+.cs-hp span { background: linear-gradient(90deg, #8a0f1d, #ff3b4e); }
+.cs-xp span { background: linear-gradient(90deg, #5b2ad6, #b98cff); }
+.cs-hp em { position: absolute; right: 6px; top: -2px; font: 700 10px "DM Sans", sans-serif; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000; }
+.cs-stats { display: flex; gap: 4px; background: rgba(14,8,26,.78); border: 1px solid rgba(170,110,255,.3); border-radius: 12px; padding: 6px; backdrop-filter: blur(6px); }
+.cs-stats div { min-width: 62px; text-align: center; padding: 2px 6px; }
+.cs-stats b { display: block; font: 800 20px "Barlow Condensed", sans-serif; color: #fff; line-height: 1.1; }
+.cs-stats span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #b9a8d6; }
+.cs-actions { display: flex; gap: 6px; }
+.cs-actions button { background: rgba(14,8,26,.78); color: #efe6ff; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 9px 14px; font-weight: 600; }
+.cs-actions button:hover { border-color: #ff3b4e; }
+
+/* Skills */
+.cs-skills { right: 16px; bottom: 16px; display: flex; gap: 12px; }
+.cs-skill {
+  --cd: 0; position: relative; width: 92px; height: 92px; border-radius: 50%;
+  border: 2px solid rgba(255,59,78,.5); color: #fff; overflow: hidden;
+  background: radial-gradient(circle at 40% 30%, #4a0d16, #12060c 75%);
+  display: grid; place-items: center; align-content: center; gap: 0;
+  box-shadow: 0 6px 22px rgba(0,0,0,.5);
+  transition: transform .12s, box-shadow .2s;
+}
+.cs-skill::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(rgba(8,4,14,.78) calc(var(--cd) * 360deg), transparent 0);
+}
+.cs-skill.is-ready { box-shadow: 0 0 22px rgba(255,46,63,.55), 0 6px 22px rgba(0,0,0,.5); border-color: #ff3b4e; }
+.cs-skill:active { transform: scale(.94); }
+.cs-skill-icon { font: 800 22px "Noto Sans JP", "Hiragino Sans", sans-serif; color: #ff5a66; text-shadow: 0 0 10px rgba(255,46,63,.8); line-height: 1; }
+.cs-skill-name { font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; }
+.cs-skill-key { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font: 800 10px "DM Sans", sans-serif; background: rgba(255,255,255,.15); border-radius: 4px; padding: 0 5px; }
+.cs-skill-cd { position: absolute; z-index: 1; font: 800 26px "Barlow Condensed", sans-serif; text-shadow: 0 2px 4px #000; }
+
+/* Panels */
+.cs-panel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto;
+  background: linear-gradient(160deg, rgba(30,12,44,.96), rgba(12,6,20,.97));
+  border: 1px solid rgba(255,59,78,.4); border-radius: 18px; padding: 28px;
+  box-shadow: 0 0 60px rgba(124,58,255,.35), 0 20px 60px rgba(0,0,0,.6);
+  display: none; text-align: center;
+}
+.choso-overlay[data-mode="intro"] .cs-intro,
+.choso-overlay[data-mode="paused"] .cs-paused,
+.choso-overlay[data-mode="over"] .cs-over { display: block; }
+.choso-overlay:not([data-mode="playing"]) .cs-skills,
+.choso-overlay[data-mode="intro"] .cs-top { opacity: .25; }
+.cs-panel h2 { font: 800 34px "Barlow Condensed", sans-serif; margin: 4px 0 10px; letter-spacing: .02em; }
+.cs-kanji { font: 900 64px "Noto Sans JP", "Hiragino Sans", serif; color: #ff3b4e; text-shadow: 0 0 24px rgba(255,46,63,.8); line-height: 1; }
+.cs-eyebrow { font: 700 12px "DM Sans", sans-serif; letter-spacing: .18em; color: #b98cff; margin: 8px 0 0; }
+.cs-lead { color: #d6caea; line-height: 1.55; margin: 0 0 16px; }
+.cs-skill-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; margin-bottom: 14px; }
+.cs-skill-cards div { background: rgba(255,59,78,.08); border: 1px solid rgba(255,59,78,.3); border-radius: 12px; padding: 12px; }
+.cs-skill-cards b { display: block; font: 800 16px "Barlow Condensed", sans-serif; color: #ff5a66; margin-bottom: 4px; }
+.cs-skill-cards span { font-size: 13px; color: #d6caea; line-height: 1.45; }
+.cs-controls { list-style: none; padding: 0; margin: 0 0 12px; font-size: 13px; color: #b9a8d6; line-height: 1.9; }
+.cs-controls kbd { background: rgba(255,255,255,.12); border-radius: 4px; padding: 1px 6px; font: 700 11px "DM Sans", sans-serif; color: #fff; }
+.cs-purple { color: #b98cff; }
+.cs-best { font-size: 13px; color: #ffcf5a; margin: 0 0 16px; }
+.cs-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.cs-primary { background: linear-gradient(180deg, #ff3b4e, #b3121c); color: #fff; border: 0; border-radius: 12px; padding: 13px 26px; font: 800 18px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 6px 20px rgba(255,46,63,.4); }
+.cs-primary:hover { filter: brightness(1.1); }
+.cs-ghost { background: transparent; color: #efe6ff; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 13px 20px; font-weight: 600; }
+.cs-over-stats { display: flex; justify-content: center; gap: 12px; margin: 8px 0 14px; }
+.cs-over-stats div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 16px; min-width: 90px; }
+.cs-over-stats b { display: block; font: 800 30px "Barlow Condensed", sans-serif; color: #ff5a66; }
+.cs-over-stats span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #b9a8d6; }
+
+/* Choso card in the character grid */
+.character-card.is-choso { background: linear-gradient(180deg, #2a0f18, #160a12); border-color: #7c1d2a; color: #f5e8ec; }
+.character-card.is-choso:hover:not(:disabled) { background: linear-gradient(180deg, #3a1320, #1c0c16); border-color: #ff3b4e; }
+.character-card.is-choso .card-top span:first-child { color: #ff7a85; }
+.character-card.is-choso .card-world, .character-card.is-choso .card-status { color: #d9a6b0; }
+
+@media (max-width: 720px) {
+  .cs-stats div { min-width: 0; padding: 2px 4px; }
+  .cs-stats b { font-size: 16px; }
+  .cs-stats span { font-size: 8px; }
+  .cs-skill { width: 76px; height: 76px; }
+  .cs-skill-icon { font-size: 18px; }
+  .cs-skill-cards { grid-template-columns: 1fr; }
+  .cs-panel { padding: 20px; }
+  .cs-panel h2 { font-size: 28px; }
+}
+
+/* Skin picker (Classic / limited Taiga) */
+.cs-skins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.cs-skins button { position: relative; background: rgba(255,255,255,.05); color: #efe6ff; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px; text-align: left; }
+.cs-skins button b { display: block; font: 800 18px "Barlow Condensed", sans-serif; }
+.cs-skins button small { font-size: 12px; color: #b9a8d6; }
+.cs-skins button.is-on { border-color: #ff3b4e; box-shadow: 0 0 14px rgba(255,46,63,.4); }
+.cs-skins button[data-skin="taiga"].is-on { border-color: #d4a24a; box-shadow: 0 0 14px rgba(212,162,74,.5); }
+.cs-skins button:disabled { opacity: .5; cursor: not-allowed; }
+.cs-skins em { position: absolute; top: 8px; right: 8px; font: 800 10px "DM Sans", sans-serif; font-style: normal; letter-spacing: .1em; padding: 1px 6px; border-radius: 4px; background: #d4a24a; color: #1c1206; }
+.cs-skins .cs-new { display: none; right: 72px; background: #ff3b4e; color: #fff; }
+.cs-skins .is-fresh .cs-new { display: inline; }
+.choso-overlay[data-skin="taiga"] .cs-skill-icon { color: #ffcf5a; text-shadow: 0 0 10px rgba(255,207,90,.8); }
+.choso-overlay[data-skin="taiga"] .cs-skill.is-ready { border-color: #d4a24a; box-shadow: 0 0 22px rgba(212,162,74,.55), 0 6px 22px rgba(0,0,0,.5); }
+.choso-taiga-tag { display: none; font: 800 10px "DM Sans", sans-serif; letter-spacing: .1em; padding: 1px 6px; border-radius: 4px; background: #d4a24a; color: #1c1206; }
+.has-choso-taiga .choso-taiga-tag { display: inline; }
+
+/* Extra sorcerers (Raiko / Sora) */
+.cs-skins .cs-char-new { background: #3a2f6b; color: #e8e2ff; }
+.cs-skins button[data-skin="raiko"] .cs-char-new { background: #ffd23a; color: #1d2438; }
+.cs-skins button[data-skin="raiko"].is-on { border-color: #ffd23a; box-shadow: 0 0 14px rgba(255,210,58,.5); }
+.cs-skins button[data-skin="sora"].is-on { border-color: #8f7bff; box-shadow: 0 0 14px rgba(143,123,255,.55); }
+.choso-overlay[data-skin="raiko"] .cs-skill-icon { color: #ffd23a; text-shadow: 0 0 10px rgba(255,59,46,.8); }
+.choso-overlay[data-skin="sora"] .cs-skill-icon { color: #b9aaff; text-shadow: 0 0 10px rgba(143,123,255,.9); }
+.choso-overlay[data-skin="raiko"] .cs-skill.is-ready { border-color: #ffd23a; }
+.choso-overlay[data-skin="sora"] .cs-skill.is-ready { border-color: #8f7bff; }
+.choso-overlay[data-skin="sora"] .cs-skill-cards div { background: rgba(143,123,255,.1); border-color: rgba(143,123,255,.35); }
+.choso-overlay[data-skin="sora"] .cs-skill-cards b { color: #b9aaff; }
+.choso-overlay[data-skin="raiko"] .cs-skill-cards div { background: rgba(255,210,58,.08); border-color: rgba(255,210,58,.35); }
+.choso-overlay[data-skin="raiko"] .cs-skill-cards b { color: #ffd23a; }
