@@ -24,6 +24,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Prefix static paths for project Pages URL
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          prefix = os.environ["BASE_PATH"]
+          static_path = re.compile(r'(?<![A-Za-z0-9.:/-])/(assets|styles|images|document|favicon)(?=/|[.?])')
+          for path in Path("crossy-worlds").rglob("*"):
+              if path.suffix not in {".html", ".js", ".css"}:
+                  continue
+              original = path.read_text()
+              updated = static_path.sub(lambda match: f"{prefix}/{match.group(1)}", original)
+              if updated != original:
+                  path.write_text(updated)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: crossy-worlds
