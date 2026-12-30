@@ -994,5 +994,5 @@ export class FightGame {
     this.endMatch(att, tgt, 'finisher'); this.endDelay = 0.01; this.timeScale = 1;
   }
 }
-Object.assign(FightGame.prototype, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods);
+Object.assign(FightGame.prototype, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods, vaaMethods);
 FightGame.prototype.liaPlatforms = ARENA.platforms;
