@@ -1,28 +1,21 @@
-// EMCO en LALA: J-combo (Emco 7 moves, Lala 10), VFX uit de eigen foto's. Gegenereerd; beeld leest alleen de simulatie.
+// EMCO en LALA: handmatige 5-hit J-combo (jab, uppercut, karatetrap, beensveeg, eindstoot), VFX uit de eigen foto's. Gegenereerd; beeld leest alleen de simulatie.
 // Emco: slash gekoppeld aan de actie (tijd, positie, hitstop). Toets T = 25% slow-motion + hitbox/anker (niet online).
 const SS=3,FL=0,I={},W={},M={"emco": {"w": 58, "h": 150, "hip": 121, "s": 0.099601593625498, "bx": 181, "by": 15, "sh": [26, 65]}, "lala": {"w": 68, "h": 150, "hip": 100, "s": 0.11655011655011654, "bx": 228, "by": 2, "sh": [38, 63]}, "emco_slash": {"w": 240, "h": 149, "parts": [["emco_slash_p0", 171, 8], ["emco_slash_p1", 46, 20], ["emco_slash_p2", 33, 23], ["emco_slash_p3", 16, 55], ["emco_slash_p4", 120, 60], ["emco_slash_p5", 53, 72], ["emco_slash_p6", 59, 84], ["emco_slash_p7", 212, 90], ["emco_slash_p8", 193, 102], ["emco_slash_p9", 184, 115], ["emco_slash_p10", 114, 117], ["emco_slash_p11", 172, 135], ["emco_slash_p12", 153, 136]]}, "emco_hit": {"w": 170, "h": 149, "parts": [["emco_hit_p0", 85, 1], ["emco_hit_p1", 108, 18], ["emco_hit_p2", 68, 25], ["emco_hit_p3", 145, 38], ["emco_hit_p4", 144, 50], ["emco_hit_p5", 22, 52], ["emco_hit_p6", 28, 55], ["emco_hit_p7", 24, 71], ["emco_hit_p8", 0, 74], ["emco_hit_p9", 31, 88], ["emco_hit_p10", 138, 91], ["emco_hit_p11", 130, 112], ["emco_hit_p12", 113, 115], ["emco_hit_p13", 39, 131]]}, "lala_slash": {"w": 250, "h": 145, "parts": [["lala_slash_p0", 129, 0], ["lala_slash_p1", 91, 1], ["lala_slash_p2", 183, 4], ["lala_slash_p3", 148, 11], ["lala_slash_p4", 172, 23], ["lala_slash_p5", 201, 41], ["lala_slash_p6", 210, 50], ["lala_slash_p7", 238, 64], ["lala_slash_p8", 162, 67], ["lala_slash_p9", 67, 71], ["lala_slash_p10", 0, 80], ["lala_slash_p11", 201, 98], ["lala_slash_p12", 227, 110], ["lala_slash_p13", 224, 125]]}, "lala_hit": {"w": 170, "h": 133, "parts": [["lala_hit_p0", 126, 0], ["lala_hit_p1", 87, 2], ["lala_hit_p2", 134, 6], ["lala_hit_p3", 37, 8], ["lala_hit_p4", 153, 37], ["lala_hit_p5", 54, 42], ["lala_hit_p6", 134, 50], ["lala_hit_p7", 0, 52], ["lala_hit_p8", 37, 65], ["lala_hit_p9", 158, 68], ["lala_hit_p10", 138, 71], ["lala_hit_p11", 47, 77], ["lala_hit_p12", 8, 86], ["lala_hit_p13", 139, 88], ["lala_hit_p14", 127, 92], ["lala_hit_p15", 50, 97], ["lala_hit_p16", 74, 97], ["lala_hit_p17", 76, 107], ["lala_hit_p18", 98, 111]]}, "lala_hit4": {"w": 200, "h": 149, "parts": [["lala_hit4_p0", 86, 0], ["lala_hit4_p1", 52, 5], ["lala_hit4_p2", 141, 5], ["lala_hit4_p3", 128, 6], ["lala_hit4_p4", 102, 9], ["lala_hit4_p5", 140, 19], ["lala_hit4_p6", 163, 22], ["lala_hit4_p7", 26, 25], ["lala_hit4_p8", 55, 39], ["lala_hit4_p9", 20, 57], ["lala_hit4_p10", 0, 70], ["lala_hit4_p11", 24, 83], ["lala_hit4_p12", 49, 97], ["lala_hit4_p13", 38, 99]]}};
 if(typeof Image!=='undefined')for(const k of ["emco_full", "emco_up", "emco_low", "lala_full", "lala_up", "lala_low", "emco_slash", "emco_slash_p0", "emco_slash_p1", "emco_slash_p2", "emco_slash_p3", "emco_slash_p4", "emco_slash_p5", "emco_slash_p6", "emco_slash_p7", "emco_slash_p8", "emco_slash_p9", "emco_slash_p10", "emco_slash_p11", "emco_slash_p12", "emco_hit", "emco_hit_p0", "emco_hit_p1", "emco_hit_p2", "emco_hit_p3", "emco_hit_p4", "emco_hit_p5", "emco_hit_p6", "emco_hit_p7", "emco_hit_p8", "emco_hit_p9", "emco_hit_p10", "emco_hit_p11", "emco_hit_p12", "emco_hit_p13", "lala_slash", "lala_slash_p0", "lala_slash_p1", "lala_slash_p2", "lala_slash_p3", "lala_slash_p4", "lala_slash_p5", "lala_slash_p6", "lala_slash_p7", "lala_slash_p8", "lala_slash_p9", "lala_slash_p10", "lala_slash_p11", "lala_slash_p12", "lala_slash_p13", "lala_hit", "lala_hit_p0", "lala_hit_p1", "lala_hit_p2", "lala_hit_p3", "lala_hit_p4", "lala_hit_p5", "lala_hit_p6", "lala_hit_p7", "lala_hit_p8", "lala_hit_p9", "lala_hit_p10", "lala_hit_p11", "lala_hit_p12", "lala_hit_p13", "lala_hit_p14", "lala_hit_p15", "lala_hit_p16", "lala_hit_p17", "lala_hit_p18", "lala_hit4", "lala_hit4_p0", "lala_hit4_p1", "lala_hit4_p2", "lala_hit4_p3", "lala_hit4_p4", "lala_hit4_p5", "lala_hit4_p6", "lala_hit4_p7", "lala_hit4_p8", "lala_hit4_p9", "lala_hit4_p10", "lala_hit4_p11", "lala_hit4_p12", "lala_hit4_p13"]){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);W[k]=c};i.src=new URL(`./el-${k}.png`,import.meta.url).href;I[k]=i}
-const P=(o)=>Object.assign({a:80,e:0,k:null,l:0,x:0,y:0,q:1,s:0},o);
+const P=(o)=>Object.assign({a:80,e:0,g:1,k:null,l:0,x:0,y:0,q:1,s:0},o);
 const mv=(n,t,w,h,fx,dmg)=>({n,t,w:P(w),h:P(h),fx,dmg});
 const MOVES={emco:[
- mv('Kattenklauw',[.08,.08,.14],{a:160,e:14,l:-.1,x:-3},{a:-5,e:34,l:.14,x:8},{r:-.15,m:.85,x:30,y:-30},5),
- mv('Sjaalzweep',[.11,.1,.18],{a:200,e:20,l:-.18},{a:10,e:38,l:.2,x:12},{r:.1,f:1,m:.85,x:30,y:-28},6),
- mv('Pootpalm',[.12,.1,.2],{a:100,e:12,l:-.2,x:-8,q:.93},{a:0,e:36,l:.25,x:24,q:1.03},{r:0,m:.65,x:32,y:-24},7),
- mv('Kattentrap',[.12,.1,.2],{a:120,e:20,k:70,l:.15,q:.94},{a:140,e:24,k:-35,l:-.25,x:8},{r:-.7,m:.75,x:24,y:-30},8),
- mv('Maanmaaier',[.13,.12,.24],{a:110,e:20,q:.82,l:.2},{a:-80,e:36,l:-.12,x:10,y:22,q:1.08},{r:-1.2,m:.8,x:18,y:-42},9),
- mv('Tolwind',[.1,.26,.2],{a:180,e:22,q:.92},{a:0,e:34,x:16,s:2},{r:0,m:.8,x:20,y:-26,n:2},10),
- mv('Negen Levens',[.2,.22,.32],{a:170,e:24,l:-.3,x:-12,q:.85},{a:-10,e:40,k:10,l:.3,x:46,y:8},{r:.2,m:1,x:30,y:-30,n:3},14)],
+ mv('Jab',[.14,.14,.2],{a:165,e:12,l:-.08,x:-3},{a:0,e:40,l:.14,x:6},{r:0,m:.5},4),
+ mv('Uppercut',[.18,.16,.24],{a:110,e:16,q:.72,l:.22,x:-2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.2,m:.65},6),
+ mv('Karatetrap',[.18,.18,.24],{a:130,e:14,k:100,g:1.1,l:-.05,x:-3,q:.94},{a:150,e:20,k:-42,g:2,l:-.3,x:6,q:1.02},{r:-.35,m:.65},7),
+ mv('Beensveeg',[.2,.18,.26],{a:60,e:18,k:135,g:1.4,q:.7,l:.2,x:-4},{a:160,e:22,k:33,g:2.1,q:.66,l:-.05,x:7},{r:.1,m:.65,sy:.4},6),
+ mv('Eindstoot',[.24,.2,.32],{a:178,e:28,l:-.32,x:-12,q:.86},{a:0,e:44,l:.32,x:16,q:1.02},{r:.1,m:.95},11)],
 lala:[
- mv('Strikjab',[.07,.08,.13],{a:150,e:14,x:-3},{a:0,e:34,l:.1,x:7},{r:.1,m:.55,x:24,y:-28},4),
- mv('Lintzwaai',[.1,.1,.17],{a:-140,e:28,l:-.15},{a:30,e:36,l:.18,x:10},{r:.35,m:.8,x:26,y:-30},5),
- mv('Pompomklap',[.1,.09,.17],{a:40,e:14,l:.1},{a:-30,e:36,l:-.1,x:8},{r:-.45,f:1,m:.7,x:24,y:-28},5),
- mv('Sneeuwklap',[.2,.12,.26],{a:-110,e:34,l:-.25,q:.93},{a:25,e:40,l:.3,x:18},{r:.4,m:1,x:28,y:-30},11),
- mv('Laarzentrap',[.1,.1,.18],{a:100,e:18,k:75,q:.95},{a:130,e:22,k:-5,l:-.22,x:9},{r:.05,m:.65,x:28,y:-18},6),
- mv('Strikwervel',[.1,.28,.2],{a:180,e:24},{a:0,e:34,x:14,s:2,y:6},{r:0,m:.75,x:18,y:-26,n:2},8),
- mv('Kerstsprong',[.12,.14,.24],{a:100,e:20,q:.82},{a:-75,e:36,k:50,y:30,x:10,q:1.08},{r:-1.15,m:.8,x:18,y:-44},8),
- mv('Pootjesstamp',[.16,.1,.24],{a:-90,e:34,y:26,q:1.06,l:-.15},{a:70,e:36,l:.3,x:14,q:.84},{r:1.1,m:.85,x:22,y:-20},9),
- mv('Sleedash',[.13,.16,.22],{a:180,e:22,l:-.2,x:-12,q:.9},{a:0,e:36,l:.38,x:52,q:.95},{r:0,f:1,m:.9,x:26,y:-22},9),
- mv('Cadeaufinale',[.24,.24,.36],{a:-100,e:36,l:-.3,q:.84},{a:15,e:42,k:0,l:.25,x:30,y:14,s:1},{r:.15,m:1.15,x:28,y:-32,n:3},15)]};
+ mv('Jab',[.14,.14,.2],{a:160,e:12,l:-.08,x:-3},{a:0,e:38,l:.12,x:6},{r:.1,m:.5},4),
+ mv('Uppercut',[.18,.16,.24],{a:100,e:16,q:.74,l:.2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.15,m:.65},6),
+ mv('Karatetrap',[.18,.18,.24],{a:120,e:16,k:100,l:-.04,q:.94,x:-3},{a:145,e:22,k:-30,g:1.25,l:-.28,x:7},{r:-.3,m:.65},7),
+ mv('Beensveeg',[.2,.18,.26],{a:60,e:18,k:130,g:1.2,q:.74,l:.18,x:-4},{a:155,e:24,k:42,g:1.6,q:.68,l:-.04,x:7},{r:.15,m:.65,sy:.4},6),
+ mv('Cadeaufinale',[.24,.2,.32],{a:175,e:30,l:-.3,x:-10,q:.84},{a:0,e:44,l:.3,x:15,q:1.02},{r:.12,m:.95},11)]};
 const ST={emco:{sleeve:'#422d2b',edge:'#160b0a',hand:'#f7cdb0',leg:'#3a2c2e',ring:'#d9a98c',bits:['#ffefe2','#a8705a','#5a332a']},
  lala:{sleeve:'#d9a18c',edge:'#2a1014',hand:'#ffd9c6',leg:'#e5b09a',ring:'#ff4d6d',bits:['#fff','#ff4d6d','#b3122e'],net:1}};
 const lerp=(a,b,u)=>a+(b-a)*u,out=u=>1-(1-u)**3;
@@ -38,6 +31,7 @@ function calm(f){const t=f.clock;
   return P({q:1+.022*Math.sin(t*2.6),l:.015*Math.sin(t*1.3)})}
 /* ---- aanvalsarm van Emco: [elleboog x,y, hand x,y] in sprite-pixels t.o.v. de schouder ---- */
 const POCKET=[-9,19,0,26],   // zoals in el-emco_full: hand in de jaszak
+ GUARD=[-3,13,13,1],         // vuist klaar voor de borst, tussen twee combo-klappen
  DRAWN=[-17,6,-8,16];        // elleboog omhoog en naar achteren: hand komt uit de zak
 const blend=(a,b,u,v=u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],v),lerp(a[3],b[3],v)],smooth=u=>u*u*(3-2*u);
 function reach(p){const r=p.a*Math.PI/180,L=p.e+8,c=Math.cos(r),sn=Math.sin(r),bend=4*(1-Math.min(1,p.e/36));return[c*L/2-sn*bend,sn*L/2+c*bend+2,c*L,sn*L]}
@@ -47,21 +41,17 @@ function armAt(f,p){const m=f.move,[s,a,r]=m.t,t=f.t,d=Math.min(.22*(s+a+r),.75*
   else if(t<s)arm=blend(DRAWN,reach(p),((t-d)/(s-d))**1.5);                       // vanuit de trek naar de uithaal
   else if(t<s+a+.35*r)arm=reach(p);                                               // zwaai + naveren (slash-anker ongewijzigd)
   else{const q=Math.min(1,(t-s-a-.35*r)/(.65*r));if(q>.94){p.e=0;return p}        // terug in de zak
-    arm=q<.55?blend(reach(m.h),DRAWN,smooth(q/.55)):blend(DRAWN,POCKET,smooth((q-.55)/.39));grip=q<.55?1:1-(q-.55)/.39}
+    if(m.last){arm=q<.55?blend(reach(m.h),DRAWN,smooth(q/.55)):blend(DRAWN,POCKET,smooth((q-.55)/.39));grip=q<.55?1:1-(q-.55)/.39}
+    else{arm=q<.4?blend(reach(m.h),GUARD,smooth(q/.4)):q<.75?GUARD:blend(GUARD,POCKET,smooth((q-.75)/.19));grip=q<.75?1:1-(q-.75)/.19}}
   p.arm=arm;p.grip=grip;p.e=Math.max(p.e,2);return p}
 /* ================= Lala: eigen animatie (alleen beeld; MOVES, schade, hitboxen en timing blijven gelijk) ================= */
 /* per move: anti = terugslag, hop = sprongetje, pop = squash bij de klap, tril = trillen bij opladen, slip = doorglijden, slagen = armzwaaien */
 const LA=[
- {anti:.12,pop:.04},                              // Strikjab
- {anti:.2,hop:3,pop:.05},                         // Lintzwaai
- {anti:.18,hop:2,pop:.1},                         // Pompomklap
- {anti:.3,hop:6,pop:.16,tril:1},                  // Sneeuwklap
- {anti:.2,hop:4,pop:.05},                         // Laarzentrap
- {anti:.16,hop:10,pop:.06},                       // Strikwervel
- {anti:.22,hop:14,pop:.14},                       // Kerstsprong
- {anti:.2,pop:.2,tril:1},                         // Pootjesstamp
- {anti:.28,pop:.07,slip:7},                       // Sleedash
- {anti:.3,hop:10,pop:.15,tril:1.6,slagen:3}];     // Cadeaufinale
+ {anti:.14,pop:.05},                              // Jab
+ {anti:.3,hop:8,pop:.14},                         // Uppercut
+ {anti:.22,pop:.07},                              // Karatetrap
+ {anti:.18,pop:.05},                              // Beensveeg
+ {anti:.32,pop:.16,tril:1.6}];                    // Cadeaufinale
 const clamp01=u=>Math.max(0,Math.min(1,u));
 function lalaCalm(f){const t=f.clock;
   if(f.land)return P({q:1-.24*Math.exp(-t*13)*Math.cos(t*22),l:.07*Math.exp(-t*12)});       // diep inveren, dan terugveren
@@ -78,7 +68,7 @@ function lalaPose(f){if(f.hurt){const T=f.T??f.clock,d=Math.exp(-T*9);return P({
   if(t<s){const u=clamp01(t/s),p=u<.65?mix(f.from||i,w,smooth(u/.65)):mix(w,deep,out((u-.65)/.35));
     if(c.tril)p.x+=Math.sin(t*70)*c.tril*Math.max(0,u-.5)*2;
     p.s=0;return p}
-  if(t<s+a){const u=(t-s)/a,p=mix(deep,h,back(Math.min(1,u*2)));
+  if(t<s+a){const u=(t-s)/a,p=mix(deep,h,back(Math.min(1,u*3)));
     p.s=h.s*(u*.7+smooth(u)*.3);
     if(c.slagen){const k=[deep.a,h.a,w.a,h.a],b=Math.min(c.slagen-1,Math.floor(u*c.slagen));
       p.a=lerp(k[b],k[b+1],back(Math.min(1,(u*c.slagen-b)*1.8)));p.e=h.e}
@@ -121,7 +111,7 @@ function lalaSchouder(v,t,from){const m=M.lala,p=lalaPose({move:v,t,from}),hy=m.
   return{x:p.x+k*(2-p.q)*(x*c-y*n)/SS,y:-p.y+p.q*(hy+x*n+y*c)/SS}}
 /* ankerpunt van Lala's hand (of voet bij een trap), voor de debug-weergave */
 function lalaAnchor(v,t,from,geenDraai){const m=M.lala,p=lalaPose({move:v,t,from}),hy=m.hip-m.h;let X,Y;if(geenDraai)p.s=0;
-  if(p.k!=null){const r=p.k*Math.PI/180,L=m.h-m.hip-6;X=Math.cos(r)*L;Y=hy+Math.sin(r)*L}
+  if(p.k!=null){const r=p.k*Math.PI/180,L=(m.h-m.hip-6)*p.g;X=3+Math.cos(r)*L;Y=Math.min(-4,hy+Math.sin(r)*L)}
   else{const A=reach(p),x1=-m.w/2+m.sh[0]+A[2],y1=-m.h+m.sh[1]+A[3]-hy,c=Math.cos(p.l),sn=Math.sin(p.l);X=x1*c-y1*sn;Y=hy+x1*sn+y1*c}
   let sx=1;if(p.s){const c=Math.cos(p.s*Math.PI*2);sx=Math.abs(c)<.2?.2*Math.sign(c||1):c}
   return{x:p.x+sx*(2-p.q)*X/SS,y:-p.y+p.q*Y/SS}}
@@ -129,8 +119,7 @@ function pose(f){if(f.id==='lala')return lalaPose(f);const p=posture(f);return f
 function posture(f){const m=f.move;if(!m){const t=f.clock;if(f.id==='emco')return calm(f);if(f.vy||f.y<FL)return P({q:f.vy<0?1.07:.97,l:.06});
   if(f.walk){return P({y:Math.abs(Math.sin(t*11))*2.5,l:.07,walk:1})}return P({q:1+Math.sin(t*3)*.012})}
  const [s,a,r]=m.t,t=f.t,i=P({});if(t<s){const p=mix(i,m.w,out(t/s));if(m.fluid)p.q*=1-.04*Math.sin(Math.PI*t/s);return p}
- if(t<s+a){const u=(t-s)/a,p=mix(m.w,m.h,m.fluid?back(Math.min(1,u*1.8)):out(Math.min(1,u*2.2)));if(m.h.s)p.s=m.h.s*u;
-   if(m.beats){const b=Math.min(m.beats-1,Math.floor(u*m.beats)),v=u*m.beats-b;p.a=lerp(b%2?-170:m.w.a,m.h.a,back(Math.min(1,v*1.8)));p.e=m.h.e} /* slag om slag: onderlangs, bovenlangs, onderlangs */
+ if(t<s+a){const u=(t-s)/a,p=mix(m.w,m.h,m.fluid?back(Math.min(1,u*2.6)):out(Math.min(1,u*2.2)));if(m.h.s)p.s=m.h.s*u;
    return p}
  const u=(t-s-a)/r,p=mix(m.h,i,u<.35?0:((u-.35)/.65)**2);p.s=0;
  if(m.fluid){const d=Math.sin(u*Math.PI*4)*(1-u)**2;p.q+=.035*d;p.l+=.04*d;p.a+=8*d} /* naveren */
@@ -161,7 +150,7 @@ function drawFighter(g,f,alpha=1,white=0){const id=f.id,m=M[id],S=ST[id],p=pose(
  if(p.walk&&id==='lala'){for(const [ang,lift,shade,off] of [[-p.sw,Math.max(0,p.lift||0),.92,4],[p.sw,Math.max(0,-(p.lift||0)),1,0]]){g.save();const px=hx+LL.beenX;g.translate(px,hy-lift);g.rotate(ang);g.globalAlpha=alpha*shade;g.drawImage(src[id+'_low'],hx-px-off,0);g.restore()}}
  else if(p.walk){const sw=Math.sin(f.clock*(id!=='emco'?11:f.run?15:10.5))*(id!=='emco'?.28:f.run?.45:.3);for(const [ang,dim] of [[-sw,.72],[sw,1]]){g.save();g.translate(0,hy);g.rotate(ang);g.globalAlpha=alpha*(dim<1?.9:1);g.drawImage(src[id+'_low'],hx-(dim<1?3:0),0);g.restore()}}
  else if(p.k!=null){g.save();g.translate(-5,0);g.scale(.8,1);g.drawImage(src[id+'_low'],hx,hy);g.restore();
-  const r=p.k*Math.PI/180,x1=Math.cos(r)*(lh-6),y1=hy+Math.sin(r)*(lh-6);limb(g,3,hy,x1,y1,17,S.edge);limb(g,3,hy,x1,y1,11,white?'#fff':S.leg);
+  const r=p.k*Math.PI/180,L=(lh-6)*p.g,x1=3+Math.cos(r)*L,y1=Math.min(-4,hy+Math.sin(r)*L);limb(g,3,hy,x1,y1,17,S.edge);limb(g,3,hy,x1,y1,11,white?'#fff':S.leg);
   if(S.net&&!white)for(let i=1;i<9;i++){g.fillStyle=S.edge;g.fillRect(Math.round(lerp(3,x1,i/10))+(i%2?-2:2),Math.round(lerp(hy,y1,i/10)),2,2)}
   g.save();g.translate(x1,y1);g.rotate(r-Math.PI/2);const im=src[id+'_full'],bh=id==='lala'?32:18;g.drawImage(im,0,m.h-bh,m.w,bh,-m.w/2-4,-6,m.w,bh);g.restore()}
  else g.drawImage(src[id+'_low'],hx,hy);
@@ -180,7 +169,7 @@ function lalaDeeltjes(g,k,u,wit){const m=M[k],v=Math.max(0,(u-.18)/.82),s=v<.6?1
   m.parts.forEach(([n,px,py],i)=>{const im=(wit?W:I)[n];if(!im)return;const cx=px+im.width/2-m.w/2,cy=py+im.height/2-m.h/2,d=1+out(v)*.35*(1+(i%3)*.25),w=Math.sin(v*26-i*.7)*(1-v)**2*Math.min(1,v*6);
     g.save();g.translate(cx*d+w*5,cy*d+v*v*(8+i%4*4)-w*4);g.rotate((Math.sin(v*7+i)-Math.sin(i))*.25+w*.3+(im.width<30?v*(i%2?2:-2):0));g.scale(s,s);g.drawImage(im,-im.width/2,-im.height/2);g.restore()})}
 function drawFx(g,e){const u=e.t/e.life;if(u<0||u>=1)return;g.save();g.imageSmoothingEnabled=false;g.translate(e.x*SS,e.y*SS);
- if(e.kind==='slash'){const m=M[e.k];g.scale(e.dir*e.m,(e.f?-1:1)*e.m);g.rotate(e.r);
+ if(e.kind==='slash'){const m=M[e.k];g.scale(e.dir*e.m,(e.f?-1:1)*e.m*(e.sy||1));g.rotate(e.r);
   const lala=e.k[0]==='l',cx=lala?0:-m.w*.05,cy=lala?m.h*.3:-m.h*.15,a0=lala?2.6:3.0,span=lala?4.3:-4.9;
   const head=out(Math.min(1,u/.4)),tail=u<.45?0:((u-.45)/.55)**1.5;
   g.save();g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,400,a0+span*tail,a0+span*head,span<0);g.clip();
@@ -196,56 +185,52 @@ function drawFx(g,e){const u=e.t/e.life;if(u<0||u>=1)return;g.save();g.imageSmoo
  else{g.globalAlpha=1-u*u;g.fillStyle=e.c;const s=Math.max(2,Math.round((1-u)*e.m));g.fillRect((e.vx*e.t)*SS,(e.vy*e.t+90*e.t*e.t)*SS,s,s)}
  g.restore()}
 
-const PRE={emco:'em',lala:'la'},D={"em": [3, 4, 5, 5, 6, 6, 9], "la": [2, 3, 3, 7, 4, 5, 5, 6, 6, 10]};
+const PRE={emco:'em',lala:'la'};
+/* per stap: knockback, hoek, stapje (lunge = beginsnelheid, geen slide) en hitbox */
+const SPEC=[
+ {kb:10,ang:8, lift:0,  lunge:5,fxp:1,sfx:'punch',     hit:{x:-2,y:-36,w:44,h:20}},
+ {kb:10,ang:80,lift:110,lunge:6,fxp:1,sfx:'punchHeavy',hit:{x:-2,y:-60,w:42,h:50}},
+ {kb:12,ang:15,lift:0,  lunge:6,fxp:1,sfx:'punch',     hit:{x:-2,y:-42,w:48,h:28}},
+ {kb:5, ang:5, lift:0,  lunge:4,fxp:1,sfx:'punch',     hit:{x:-2,y:-16,w:48,h:16},trip:1},
+ {kb:95,ang:35,lift:0,  lunge:8,fxp:3,sfx:'punchHeavy',hit:{x:-2,y:-44,w:48,h:36}}];
 export const EL_MOVES={};
-for(const id of ['emco','lala'])MOVES[id].forEach((m,i)=>{const k=PRE[id]+(i+1),N=MOVES[id].length,last=i===N-1,reach=Math.round(24+m.fx.m*22+Math.min(16,m.h.x*.4));
-  EL_MOVES[k]={anim:k,el:id,n:i,dmg:D[PRE[id]][i],kb:last?95:10,ang:last?48:8,lift:0,hit:{x:-2,y:Math.min(-44,m.fx.y-12),w:reach,h:40},t:m.t,chainWindow:.55,lunge:Math.round(Math.max(0,m.h.x)*3),sfx:i%2||last?'punchHeavy':'punch',slide:true,fxp:last?2:1,vis:m};});
+for(const id of ['emco','lala'])MOVES[id].forEach((m,i)=>{const k=PRE[id]+(i+1);m.last=i===MOVES[id].length-1;
+  EL_MOVES[k]={anim:k,el:id,n:i,dmg:m.dmg,...SPEC[i],t:m.t,chainWindow:.55,slide:false,vis:m};});
 MOVES.emco.forEach((v)=>v.fluid=1);
-MOVES.emco[6].beats=3; // Negen Levens: drie zwaaien (alleen beeld)
 let seed2=11;const R=()=>(seed2=(seed2*16807)%2147483647)/2147483647;
 export const elMethods={
-  elActions(f){const I2=f.in,a=f.act;if(!I2.buf.atk||(a&&!(a.type==='move'&&a.phase===2)))return;delete I2.buf.atk;
-    const N=MOVES[f.id].length;f.elStep=this.time-(f.elLast??-9)<2.2?((f.elStep||0)+1)%N:0;f.elLast=this.time;
+  elActions(f){const I2=f.in,a=f.act;
+    /* één druk op J = één klap; de volgende kan pas halverwege het herstel, zodat alle drie de fases zichtbaar blijven */
+    if(!I2.buf.atk||(a&&!(a.type==='move'&&a.phase===2&&a.t>=a.m.t[0]+a.m.t[1]+a.m.t[2]*.5)))return;delete I2.buf.atk;
+    const N=MOVES[f.id].length;f.elStep=this.time-(f.elLast??-9)<1.2?((f.elStep||0)+1)%N:0;f.elLast=this.time;
     const k=PRE[f.id]+(f.elStep+1),from=f.id==='emco'&&a&&a.m&&a.m.vis?pose({move:a.m.vis,t:a.t,from:a.armFrom}).arm:null;const lalaFrom=f.id==='lala'&&a&&a.m&&a.m.vis?lalaPose({move:a.m.vis,t:a.t,from:a.lalaFrom}):null;this.startMove(f,k);
     if(f.id==='lala'){G=this;for(const e of this.fx.el)if(e.f0===f&&e.kind==='slash'&&e.fade==null)e.fade=e.t<0?0:FADE-1e-6; // vorige klap: meteen uitfaden (0,05 s)
       if(f.act&&lalaFrom)f.act.lalaFrom=P({a:lalaFrom.a,e:lalaFrom.e,k:lalaFrom.k,l:lalaFrom.l,x:lalaFrom.x,y:lalaFrom.y,q:lalaFrom.q})} // alleen beeld
     if(f.act&&from)f.act.armFrom=from; // alleen beeld: geen terug-in-de-zak tussen twee combo-klappen
-    if(f.vfxOn||(f.shop&&f.shop.replaceFx))return;const m=EL_MOVES[k],fx=m.vis.fx,n=fx.n||1,[s,ac]=m.t;
-    for(let j=0;j<n;j++){const e={kind:'slash',k:f.id+'_slash',x:f.x+f.dir*(fx.x+m.vis.h.x*.45+j*4),y:f.y+fx.y-m.vis.h.y*.5,dir:f.dir,r:fx.r+(j?(j%2?.55:-.45):0),f:(fx.f?1:0)^(j%2),m:fx.m*(1+j*.08)*.8,t:-(s+j*ac/n)+.05,life:.34+i0(m.dmg),f0:f,anim:k};
-      if(f.id==='emco'){G=this;const start=slashStart(m.vis,j,n);Object.assign(e,{sync:true,g:this,act:f.act,start,t:-start,rx:fx.x+m.vis.h.x*.45+j*4,ry:fx.y-m.vis.h.y*.5,ox:0,oy:0});follow(e)}
-      else{const{start,end}=lalaSlag(m.vis,j);Object.assign(e,{sync:true,g:this,act:f.act,start,end,t:-start,rx:fx.x+m.vis.h.x*.45+j*4,ry:fx.y-m.vis.h.y*.5,ox:0,oy:0});follow(e)}
-      this.fx.el.push(e)}},
-  elHitFx(f,m,v,x,y){const id=f.id,big=id==='lala'&&m.n===3,last=m.n===MOVES[id].length-1,sync=true,add=(o)=>this.fx.el.push(Object.assign({t:sync?.03:0,dir:1,m:1,r:0},sync?{sync:true,g:this}:null,o));
+    if(f.vfxOn||(f.shop&&f.shop.replaceFx))return;const m=EL_MOVES[k],fx=m.vis.fx,start=m.t[0]+.02;
+    const e={kind:'slash',k:f.id+'_slash',x:f.x,y:f.y,dir:f.dir,r:fx.r,f:0,sy:fx.sy||1,m:fx.m*.8,t:-start,start,end:m.t[0]+m.t[1]-1e-6,life:.3,f0:f,anim:k,sync:true,g:this,act:f.act};
+    G=this;follow(e);this.fx.el.push(e)},
+  elHitFx(f,m,v,x,y){const id=f.id,last=m.n===MOVES[id].length-1,big=last,sync=true,add=(o)=>this.fx.el.push(Object.assign({t:sync?.03:0,dir:1,m:1,r:0},sync?{sync:true,g:this}:null,o));
     const worp=R()*.5-.25,la=id==='lala';
-    add({kind:'hit',lala:la,k:id==='emco'?'emco_hit':big||last?'lala_hit4':'lala_hit',x,y,dir:f.dir,m:big?(la?.9:.8):last?(la?1:.75):.34+m.dmg*.045,life:big||last?.6:.38,r:la?m.vis.fx.r*.7+worp*.3:worp}); // Lala: draait mee met de slagrichting
+    add({kind:'hit',lala:la,k:id==='emco'?'emco_hit':last?'lala_hit4':'lala_hit',x,y,dir:f.dir,m:last?(la?1:1.1):.34+m.dmg*.045,life:big||last?.6:.38,r:la?m.vis.fx.r*.7+worp*.3:worp}); // Lala: draait mee met de slagrichting
     for(let i=0;i<6+m.dmg;i++){const an=R()*6.28,sp=70*(.4+R());add({kind:'bit',x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-20,life:.25+R()*.35,m:8,c:ST[id].bits[i%3]})}
-    if(big||last){add({kind:'ring',x:v.x,y:v.y,m:46,life:.45,c:ST[id].ring});add({kind:'ring',x,y,m:28,life:.3,c:'#fff'});this.fx.shake=Math.max(this.fx.shake,7);this.freeze=Math.max(this.freeze,.11)}},
+    if(big||last){add({kind:'ring',x:v.x,y:v.y,m:46,life:.45,c:ST[id].ring});add({kind:'ring',x,y,m:28,life:.3,c:'#fff'});this.fx.shake=Math.max(this.fx.shake,9);this.freeze=Math.max(this.freeze,.16)}
+    if(m.trip)add({kind:'ring',x:v.x,y:f.y,m:26,life:.3,c:'#c9c2d8'})},
 };
-const i0=(d)=>d*.008;
-/* ---- Lala: moment (deel van de active-fase) waarop elke slash start = begin van die uithaal in lalaPose ---- */
-const LS={5:[.04,.45],       // Strikwervel: uithaal, daarna als de draai weer naar voren komt
-  6:[.04,.5],                // Kerstsprong: trap, daarna op het hoogste punt van de sprong
-  9:[.02,.35,.69]};          // Cadeaufinale: de drie armzwaaien
-function lalaSlag(v,j){const[s,a]=v.t,L=LS[MOVES.lala.indexOf(v)]||[.04];
-  return{start:s+a*L[j],end:j+1<L.length?s+a*L[j+1]-.001:s+a-.000001}}
 /* ---- Emco: slash volgt de actie (alleen beeld; schrijft nooit in de simulatie) ---- */
 const FADE=.05,SLOW=.25,RND=Math.random; // online vervangt Math.random tijdens step(): zo herkennen we online
 let G=null,DEBUG=false;
 if(typeof window!=='undefined')window.addEventListener('keydown',(ev)=>{if(ev.code==='KeyT'&&!ev.repeat&&!/INPUT|TEXTAREA/.test(ev.target?.tagName||''))DEBUG=!DEBUG});
-/* wanneer begint slash j (seconden na start van de move) */
-function slashStart(v,j,n){const [s,a]=v.t;
-  if(v.h.s)return s+a*(j+.8)/v.h.s;          // Tolwind: elke keer dat de draai weer naar voren komt
-  if(v.beats)return s+a*(j+.15)/v.beats;     // Negen Levens: bij elke armzwaai
-  return s+a*(j+.25)/n}
 /* hand (of voet bij een trap) t.o.v. de vechter, kijkrichting rechts, in wereldpixels */
 function hand(v,t,from){const m=M.emco,p=pose({move:v,t,from}),hx=-m.w/2,hy=m.hip-m.h;let X,Y;
-  if(p.k!=null){const r=p.k*Math.PI/180,L=m.h-m.hip-6;X=Math.cos(r)*L;Y=hy+Math.sin(r)*L}
+  if(p.k!=null){const r=p.k*Math.PI/180,L=(m.h-m.hip-6)*p.g;X=3+Math.cos(r)*L;Y=Math.min(-4,hy+Math.sin(r)*L)}
   else{const A=p.arm||POCKET,x1=hx+m.sh[0]+A[2],y1=-m.h+m.sh[1]+A[3]-hy,c=Math.cos(p.l),sn=Math.sin(p.l);X=x1*c-y1*sn;Y=hy+x1*sn+y1*c}
   return{x:p.x+(2-p.q)*X/SS,y:-p.y+p.q*Y/SS}}
-/* positie en kijkrichting van een levende slash bijwerken */
+/* de slash zit elke tik precies op de hand (of voet) van de houding op dat moment */
 function follow(e){const f=e.f0;if(e.fade!=null)return;
-  if(f.act===e.act){const v=e.act.m.vis,end=e.end??v.t[0]+v.t[1],H=f.id==='lala'?(vv,t)=>lalaAnchor(vv,t,e.act.lalaFrom,true):hand,now=H(v,Math.min(end,Math.max(e.act.t,e.start))),full=H(v,e.end??end-1e-6);e.ox=now.x-full.x;e.oy=now.y-full.y}
-  e.dir=f.dir;e.x=f.x+f.dir*(e.rx+e.ox);e.y=f.y+e.ry+e.oy}
+  if(f.act===e.act){const v=e.act.m.vis,t=Math.min(e.end,Math.max(e.act.t,e.start));
+    const p=f.id==='lala'?lalaAnchor(v,t,e.act.lalaFrom,true):hand(v,t,e.act.armFrom);e.ox=p.x;e.oy=p.y}
+  e.dir=f.dir;e.x=f.x+f.dir*e.ox;e.y=f.y+e.oy}
 /* klok en plek gelijkzetten; ook vlak vóór het tekenen, zodat er geen frame achterstand is */
 function link(e){const f=e.f0;if(e.fade!=null)return;
   if(f.act===e.act){e.t=e.act.t-e.start;follow(e)}
