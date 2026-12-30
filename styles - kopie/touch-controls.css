@@ -1,0 +1,352 @@
+/* Crossy Worlds — touch controls (see /assets/touch-controls.js) */
+
+#cw-touch {
+  --b: clamp(54px, 16.5vw, 68px);
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  background: #f9fbefee;
+  border-top: 1px solid #d3dcc6;
+  box-shadow: 0 -6px 22px #354e341a;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+html.cw-touch-on #cw-touch {
+  display: flex;
+}
+#cw-touch.cw-t-left-hand {
+  flex-direction: row-reverse;
+}
+
+#cw-touch button {
+  font: inherit;
+  color: #314d37;
+  background: #f1f4e9;
+  border: 1px solid #c3cfb2;
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.08s ease, background-color 0.08s ease;
+}
+#cw-touch button svg {
+  width: 46%;
+  height: 46%;
+  pointer-events: none;
+}
+#cw-touch button.is-down,
+#cw-touch button:active:enabled {
+  background: #dfe9c9;
+  border-bottom-width: 1px;
+  transform: translateY(3px);
+}
+#cw-touch button:disabled {
+  opacity: 0.45;
+}
+#cw-touch button:focus-visible {
+  outline: 3px solid #d5793d;
+  outline-offset: 2px;
+}
+
+/* D-pad */
+.cw-t-pad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--b));
+  grid-template-rows: calc(var(--b) + 6px) var(--b);
+  gap: 8px;
+  flex: none;
+}
+.cw-t-pad .cw-t-up {
+  grid-area: 1 / 2;
+  background: #e6f0d3;
+  color: #2b5a33;
+}
+.cw-t-pad .cw-t-left {
+  grid-area: 2 / 1;
+}
+.cw-t-pad .cw-t-down {
+  grid-area: 2 / 2;
+}
+.cw-t-pad .cw-t-right {
+  grid-area: 2 / 3;
+}
+
+/* Skills + pause */
+.cw-t-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 240px;
+}
+.cw-t-left-hand .cw-t-actions {
+  align-items: stretch;
+}
+.cw-t-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#cw-touch .cw-t-skill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 6px 12px 6px 8px;
+  text-align: left;
+  background: #edf2e3;
+  border-color: #b3c5a4;
+  color: #345b38;
+  overflow: hidden;
+}
+.cw-t-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #345b38;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+.cw-t-key:empty {
+  display: none;
+}
+.cw-t-name {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cw-t-cd {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  color: #8a5b2f;
+}
+#cw-touch .cw-t-skill.is-cooling {
+  opacity: 0.6;
+}
+#cw-touch .cw-src-skill-bram {
+  background: #e8eefb;
+  border-color: #a9b8db;
+  color: #2f416b;
+}
+#cw-touch .cw-src-skill-bram .cw-t-key {
+  background: #3e5596;
+}
+#cw-touch .cw-src-skill-frog {
+  background: #e9f5dc;
+  border-color: #9fc483;
+}
+#cw-touch .cw-src-skill-luffy {
+  background: #ffe7d2;
+  border-color: #e9b48f;
+}
+
+.cw-t-util {
+  display: flex;
+  gap: 8px;
+}
+#cw-touch .cw-t-util button {
+  width: 50px;
+  height: 46px;
+  border-radius: 14px;
+}
+.cw-t-no-skills .cw-t-util {
+  margin-top: auto;
+}
+
+/* In full screen the bar floats over the board */
+#cw-touch.is-full {
+  background: transparent;
+  border-top: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+#cw-touch.is-full button {
+  pointer-events: auto;
+  background-color: #f9fbefd9;
+  box-shadow: 0 3px 10px #354e3426;
+}
+
+/* Replace the small built-in buttons while the touch bar is active */
+html.cw-touch-on .mobile-controls,
+html.cw-touch-on .fullscreen-pad,
+html.cw-touch-on .fullscreen-skills {
+  display: none !important;
+}
+html.cw-touch-on body {
+  padding-bottom: var(--cw-pad-h, 170px);
+}
+
+/* Keep the whole board visible above the bar */
+html.cw-touch-on .game-stage:not(.stage-fullscreen) {
+  max-height: calc(100svh - var(--cw-pad-h, 170px) - 16px);
+  min-height: 300px;
+}
+
+/* While playing, swipes on the board move the hero instead of scrolling or
+   zooming the page. Outside a run the board scrolls the page normally. */
+html.cw-touch .game-stage canvas {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* First-run hint */
+.cw-t-hint {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 36%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 86%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #1f2d22e6;
+  color: #f4f7ec;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  animation: cw-hint-in 0.3s ease-out;
+  transition: opacity 0.5s ease;
+}
+.cw-t-hint b {
+  color: #ffd27a;
+}
+.cw-t-hint.is-out {
+  opacity: 0;
+}
+html.cw-playing .game-stage canvas {
+  touch-action: none;
+}
+
+@keyframes cw-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%);
+  }
+}
+
+@media (max-width: 360px) {
+  .cw-t-name {
+    font-size: 12px;
+  }
+  .cw-t-key {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #cw-touch {
+    --b: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cw-touch button,
+  .cw-t-hint {
+    transition: none;
+    animation: none;
+  }
+}
+#cw-touch .cw-src-skill-abby {
+  background: #ece2fb;
+  border-color: #b89be0;
+  color: #3a2556;
+}
+#cw-touch .cw-src-skill-abby .cw-t-key {
+  background: #7a4bc2;
+}
+#cw-touch .cw-src-skill-abby-flash {
+  background: #fff6d6;
+  border-color: #e0c06b;
+  color: #3a2556;
+}
+#cw-touch .cw-src-skill-abby-flash .cw-t-key {
+  background: #c9962a;
+}
+#cw-touch .cw-src-skill-lewis {
+  background: #1d1b38;
+  border-color: #3ef0a1;
+  color: #e8fff5;
+}
+#cw-touch .cw-src-skill-lewis .cw-t-key {
+  background: #3ef0a1;
+  color: #1d1b38;
+}
+#cw-touch .cw-src-skill-lewis-gum {
+  background: #ffe1ee;
+  border-color: #ff9ec4;
+  color: #2a2550;
+}
+#cw-touch .cw-src-skill-lewis-gum .cw-t-key {
+  background: #d9457a;
+}
+#cw-touch .cw-src-skill-glitch {
+  background: #120f24;
+  border-color: #29f0ff;
+  color: #e8fbff;
+}
+#cw-touch .cw-src-skill-glitch .cw-t-key {
+  background: #29f0ff;
+  color: #120f24;
+}
+#cw-touch .cw-src-skill-glitch-lag {
+  background: #fff6c2;
+  border-color: #ffe14d;
+  color: #1c1a33;
+}
+#cw-touch .cw-src-skill-glitch-lag .cw-t-key {
+  background: #c9a400;
+}
+#cw-touch .cw-src-skill-missha {
+  background: #ffe1ea;
+  border-color: #ff8fb1;
+  color: #2c3e66;
+}
+#cw-touch .cw-src-skill-missha .cw-t-key {
+  background: #d9457a;
+}
+#cw-touch .cw-src-skill-missha-draw {
+  background: #2c3e66;
+  border-color: #ff7a59;
+  color: #fffaf0;
+}
+#cw-touch .cw-src-skill-missha-draw .cw-t-key {
+  background: #ff7a59;
+  color: #2c3e66;
+}

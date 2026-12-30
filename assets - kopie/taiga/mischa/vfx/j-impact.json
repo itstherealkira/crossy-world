@@ -1,0 +1,55 @@
+{
+ "naam": "j-impact",
+ "type": "hit",
+ "sheet": "j-impact.png",
+ "cel": [
+  87,
+  72
+ ],
+ "kolommen": 4,
+ "pivot": [
+  43,
+  36
+ ],
+ "kern": [
+  72,
+  59
+ ],
+ "anker": "hit",
+ "maat": 0.55,
+ "blend": "source-over",
+ "frames": [
+  {
+   "fase": "a",
+   "ms": 33
+  },
+  {
+   "fase": "i",
+   "ms": 50
+  },
+  {
+   "fase": "i",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  },
+  {
+   "fase": "d",
+   "ms": 83
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "naam": "j-slash-a",
+ "type": "slash",
+ "sheet": "j-slash-a.png",
+ "cel": [
+  122,
+  60
+ ],
+ "kolommen": 4,
+ "pivot": [
+  31,
+  30
+ ],
+ "kern": [
+  112,
+  53
+ ],
+ "anker": "hit",
+ "maat": 0.95,
+ "blend": "source-over",
+ "frames": [
+  {
+   "fase": "a",
+   "ms": 33
+  },
+  {
+   "fase": "i",
+   "ms": 33
+  },
+  {
+   "fase": "i",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  }
+ ]
+}

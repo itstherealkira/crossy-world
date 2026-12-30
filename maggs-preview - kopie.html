@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maggs · character preview</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #14101f; color: #fff; font: 14px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .panel { position: fixed; left: 12px; top: 12px; max-width: min(560px, calc(100vw - 24px)); background: rgba(20,16,31,.82); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 12px; backdrop-filter: blur(6px); }
+  .panel h1 { font-size: 15px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  button { background: #2b2142; color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 5px 11px; font: inherit; cursor: pointer; }
+  button:hover { background: #3d2d63; } button.on { background: #ff5c93; border-color: #ff5c93; }
+  small { opacity: .7; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="panel">
+  <h1>Maggs · character preview</h1>
+  <div class="row" id="clips"></div>
+  <div class="row" id="exprs"></div>
+  <div class="row" id="views"></div>
+  <small>Drag to orbit · scroll to zoom · the intro itself plays from the game's PLAY button.</small>
+</div>
+<script type="module">
+import * as THREE from './assets/maggs/vendor/three.module.min.js';
+import { createMaggs } from './assets/maggs/maggs-character.js';
+import { CLIPS, CLIP_ORDER, CLIP_INFO, IDENTITY_CTX, EXPRESSIONS, P } from './assets/maggs/maggs-animations.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1d1830);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x6a3a7a, 1.1); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-1.5, 2.5, 2.5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xff9ed0, 1.4); rim.position.set(2, 1.5, -2); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshBasicMaterial({ color: 0x2a2145 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; scene.add(floor);
+
+const maggs = createMaggs();
+scene.add(maggs.root);
+maggs.place({ x: 0, y: 0, z: 0, yaw: 0, scale: 1 });
+
+let clip = 'idle', exprOverride = null, t = 0, last = performance.now(), paused = false;
+const orbit = { yaw: 0.35, pitch: 0.12, dist: 5.2, target: new THREE.Vector3(0, 0.85, 0) };
+function layout() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+function placeCam() {
+  const o = orbit;
+  cam.position.set(o.target.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, o.target.y + Math.sin(o.pitch) * o.dist, o.target.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
+  cam.lookAt(o.target);
+}
+addEventListener('resize', layout); layout();
+
+const mk = (parent, label, fn, id) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => fn(b); if (id) b.dataset.id = id; parent.appendChild(b); return b; };
+const clipsEl = document.getElementById('clips');
+for (const name of CLIP_ORDER) mk(clipsEl, name, () => { clip = name; t = 0; maggs.resetSprings(); mark(); }, name);
+const exEl = document.getElementById('exprs');
+mk(exEl, 'auto face', () => { exprOverride = null; mark(); }, 'auto');
+for (const e of EXPRESSIONS) mk(exEl, e, () => { exprOverride = e; mark(); }, 'x-' + e);
+const vEl = document.getElementById('views');
+const VIEWS = { front: [0, 0.1, 5.2, 0.85], side: [Math.PI / 2, 0.1, 5.2, 0.85], back: [Math.PI, 0.1, 5.2, 0.85], '3/4': [0.6, 0.15, 5.2, 0.85], face: [0, 0.02, 1.25, 1.5], 'face 3/4': [0.55, 0.05, 1.25, 1.5], hands: [0.3, 0.1, 1.7, 1.05] };
+for (const [n, v] of Object.entries(VIEWS)) mk(vEl, n, () => { Object.assign(orbit, { yaw: v[0], pitch: v[1], dist: v[2] }); orbit.target.y = v[3]; });
+mk(vEl, 'pause', (b) => { paused = !paused; b.classList.toggle('on', paused); });
+function mark() { for (const b of document.querySelectorAll('[data-id]')) b.classList.toggle('on', b.dataset.id === clip || b.dataset.id === (exprOverride ? 'x-' + exprOverride : 'auto')); }
+mark();
+
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+canvas.addEventListener('pointerup', () => { drag = null; canvas.style.cursor = 'grab'; });
+canvas.addEventListener('pointermove', (e) => { if (!drag) return; orbit.yaw -= (e.clientX - drag[0]) * 0.008; orbit.pitch = Math.max(-0.4, Math.min(1.2, orbit.pitch + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.max(0.8, Math.min(9, orbit.dist * (1 + e.deltaY * 0.001))); }, { passive: false });
+
+let blinkT = 2.5;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused) t += dt;
+  const p = CLIPS[clip](t, IDENTITY_CTX);
+  if (exprOverride) { p.expr = exprOverride; }
+  blinkT -= dt; if (blinkT < 0) blinkT = 2.5 + Math.random() * 2;
+  p.blink = blinkT < 0.14 ? 1 - Math.abs(blinkT - 0.07) / 0.07 : 0;
+  maggs.apply(p); maggs.update(paused ? 0.0001 : dt);
+  placeCam(); renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__maggs = { maggs, orbit, set(c, tt, e) { clip = c; t = tt; if (e !== undefined) exprOverride = e; paused = true; maggs.resetSprings(); const p = CLIPS[clip](t, IDENTITY_CTX); if (exprOverride) p.expr = exprOverride; maggs.apply(p); for (let i = 0; i < 30; i++) maggs.update(1 / 60); }, view(n) { const v = VIEWS[n]; Object.assign(orbit, { yaw: v[0], pitch: v[1], dist: v[2] }); orbit.target.y = v[3]; }, THREE };
+</script>
+</body>
+</html>

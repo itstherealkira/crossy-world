@@ -1,0 +1,51 @@
+{
+ "naam": "hollow-slash",
+ "type": "slash",
+ "sheet": "hollow-slash.png",
+ "cel": [
+  130,
+  62
+ ],
+ "kolommen": 4,
+ "pivot": [
+  34,
+  31
+ ],
+ "kern": [
+  120,
+  55
+ ],
+ "anker": "hit",
+ "maat": 0.95,
+ "blend": "source-over",
+ "frames": [
+  {
+   "fase": "a",
+   "ms": 33
+  },
+  {
+   "fase": "i",
+   "ms": 33
+  },
+  {
+   "fase": "i",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 50
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  },
+  {
+   "fase": "d",
+   "ms": 66
+  }
+ ]
+}
