@@ -114,7 +114,7 @@ export class Fighter {
     this.act = null; this.chain = null; this.comboN = 0; this.comboT = 0; this.landT = 0; this.dropT = 0;
     this.dead = false; this.koing = 0; this.respawnT = 0; this.pose = null; this.alpha = 1; this.kbSpeed = 0;
     this.held = null; this.sallyVoid = null; this.sallyDown = false; this.bbDown = false; this.bbSit = 0; this.spin = 0; this.knock = null; this.sit = null; this.venomLock = 0; this.biteStacks = 0; this.noHead = false;
-    this.anim = 'idle'; this.animT = 0; this.prev = null; this.showNote = false; this.in.buf = {}; this.stunKind = 'note';
+    this.anim = 'idle'; this.animT = 0; this.prev = null; this.showNote = false; this.in.buf = {}; this.stunKind = 'note'; this.tripped = false;
   }
   // Damage is a percentage (0..200). The bar shows what is left of the 200% (so 150%+ damage = 25% bar left).
   get hp() { return Math.max(0, this.maxHP * this.hpFrac); }
@@ -236,7 +236,7 @@ export class FightGame {
     }
 
     if (f.hitstun > 0) f.hitstun -= dt;
-    if (f.stun > 0) { f.stun -= dt; if (f.stun <= 0) f.stunImmune = Math.max(f.stunImmune, 0.8); }
+    if (f.stun > 0) { f.stun -= dt; if (f.stun <= 0) { f.stunImmune = Math.max(f.stunImmune, 0.8); f.tripped = false; } }
     const locked = f.hitstun > 0 || f.stun > 0;
     if (locked && f.act) this.cancelAct(f);
 
@@ -688,6 +688,10 @@ export class FightGame {
           continue; }
         const dmg = Math.min(m.dmg, a.id === 'comboFinish' ? 20 : m.dmg) * (f.diff.dmg || 1);
         this.applyHit(f, v, { dmg, kb: m.kb, ang: m.ang, dir: f.dir, sfx: m.sfx, id: a.id, fxp: m.fxp }, clamp(f.x + f.dir * (h.x + h.w / 2), v.x - 8, v.x + 8), box.y + box.h / 2);
+        // Trip (beensveeg): in de simulatie, dus ook mét gekochte VFX en online gelijk
+        if (m.trip && v.damage > before && v.alive && !(v.liya && v.liya.armor)) {
+          v.stun = 0.75; v.stunKind = 'slam'; v.tripped = true; v.hitstun = 0; v.vx = f.dir * 35; v.vy = -40;
+        }
         if (f.id === 'abi' && v.damage > before && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.abiHitFx(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2);
         if (f.id === 'vaa' && v.damage > before) this.vaaHitFx(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), m.anim === 'v_beam' ? box.y + box.h / 2 : clamp(box.y + box.h / 2, v.y - 34, v.y - 6), !!(f.vfxOn || (f.shop && f.shop.replaceFx)));
         if (isAya(f.id) && v.damage > before) this.ayaHit(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2, !f.vfxOn && !(f.shop && f.shop.replaceFx));
@@ -742,6 +746,7 @@ export class FightGame {
     if (v.act && v.act.type === 'grab' && v.act.victim) this.releaseGrab(v.act.victim);
     v.spin = 0;
     v.grounded = false; v.plat = null; v.kbSpeed = speed;
+    if (v.tripped) { v.stun = 0; v.tripped = false; }                 // een volgende treffer slaat de liggende tegenstander weer weg
     v.comboN = v.comboT > 0 ? v.comboN + 1 : 1; v.comboT = COMBAT.comboWindow;
     const scale = Math.max(COMBAT.comboMinStun, 1 - COMBAT.comboDecay * (v.comboN - 1));       // never locked forever
     v.hitstun = clamp((COMBAT.hitstunBase + speed * COMBAT.hitstunPerKb) * scale, 0.08, COMBAT.hitstunMax);
