@@ -11,11 +11,11 @@ const DROP = { leap: 0.1, apex: 0.38, dive: 0.52, hit: 0.66, end: 1.05, height: 
 
 const SHEET = { cw: 240, ch: 248, ax: 120, gy: 224, cols: 8, frames: { idle: [0, 1, 2, 3], run: [4, 5, 6, 7, 8, 9], jump: [10], fall: [11], land: [12], hurt: [13], lia1: [14, 15, 16], lia2: [17, 18, 19], lia3: [20, 21, 22], liaUp: [23, 24, 25], crouch: [26], rise: [27], apex: [28], dive: [29], impact: [30], charge: [31, 32], victory: [33, 34] } };
 const sheet = typeof Image !== 'undefined' ? new Image() : null;
-if (sheet) sheet.src = 'assets/taiga/lia-frames.png';
+if (sheet) sheet.src = './assets/taiga/lia-frames.png';
 const green = typeof Image !== 'undefined' ? new Image() : null;
-if (green) green.src = 'assets/taiga/lia-frames-green.png';
+if (green) green.src = './assets/taiga/lia-frames-green.png';
 const xmas = typeof Image !== 'undefined' ? new Image() : null;
-if (xmas) xmas.src = 'assets/taiga/lia-xmas-frames.png';
+if (xmas) xmas.src = './assets/taiga/lia-xmas-frames.png';
 
 const jab = (anim, dmg, sfx) => ({ anim, t: [0.07, 0.08, 0.14], hit: { x: 2, y: -32, w: 26, h: 18 }, dmg, kb: 0, ang: 10, lift: 0, sfx, lunge: 36, slide: true, fxp: 0 });
 export const LIA_MOVES = {

@@ -1,5 +1,5 @@
 // Gekochte loading screens (shop → More items). Alleen beeld: het gevecht wordt pas gemaakt als de balk vol is.
-const ART = 'assets/taiga/shop/';
+const ART = './assets/taiga/shop/';
 export const LOAD_SCREENS = {
   menace: { src: ART + 'load-menace.png', fill: ['#7d2ae8', '#c465ff'], stripe: 'rgba(255,190,255,.35)' },
   blossom: { src: ART + 'load-blossom.png', fill: ['#d65fc0', '#ffc2ee'], stripe: 'rgba(120,30,140,.45)' },
@@ -10,11 +10,11 @@ const HOLD = 0.35;                                        // volle balk blijft e
 
 /** Wat dit gevecht echt nodig heeft aan beeld. */
 export function fightImages(chars, looks) {
-  const out = ['assets/taiga/snow-burst.png'];
-  if (chars.includes('vaa')) for (const n of ['vaa-frames', 'vaafx-swing', 'vaafx-hit', 'vaafx-lance', 'vaafx-wave']) out.push(`assets/taiga/${n}.png`);
-  if (chars.includes('abi')) out.push('assets/taiga/abi-frames.png');
+  const out = ['./assets/taiga/snow-burst.png'];
+  if (chars.includes('vaa')) for (const n of ['vaa-frames', 'vaafx-swing', 'vaafx-hit', 'vaafx-lance', 'vaafx-wave']) out.push(`./assets/taiga/${n}.png`);
+  if (chars.includes('abi')) out.push('./assets/taiga/abi-frames.png');
   for (const l of looks) if (l) {
-    const v = (n) => out.push(`assets/taiga/shopvfx/${n}.png`);
+    const v = (n) => out.push(`./assets/taiga/shopvfx/${n}.png`);
     if (l.jfx === 'menace') ['menace-swing', 'menace-text', 'menace-hit'].forEach(v); else if (l.jfx) ['j-swing', 'j-hit'].forEach(v);
     if (l.kfx) ['k-swing', 'k-text', 'k-hit', 'k-hit-text'].forEach(v);
     if (l.aura === 'gogo') v('aura');

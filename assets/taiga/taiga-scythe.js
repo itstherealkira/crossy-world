@@ -20,7 +20,7 @@ export const SCYTHE = [
 export const scytheMove = (f, n) => { const s = SCYTHE[n], [x, y, w, h] = s.box(f.bh || 34);
   return { anim: 'idle', t: s.t, hit: { x, y, w, h }, dmg: s.dmg, kb: s.kb, ang: s.ang, sfx: 'punch', lunge: n === 4 ? 90 : 40, slide: true, fxp: n === 4 ? 3 : 1 }; };
 
-const load = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = `assets/taiga/shopvfx/scy-${n}.png`; return i; };
+const load = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = `./assets/taiga/shopvfx/scy-${n}.png`; return i; };
 const IMG = { weapon: load('weapon'), aura: load('aura'), swing: load('swing'), hit: load('hit') };
 const ok = (i) => i && i.complete && i.naturalWidth;
 const out = (u) => 1 - (1 - u) ** 3, mix = (a, b, u) => a + (b - a) * u, clamp = (u) => Math.max(0, Math.min(1, u));

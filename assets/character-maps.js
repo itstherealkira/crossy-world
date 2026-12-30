@@ -367,7 +367,7 @@ function MapPreview({ entry, className }) {
       ? h("canvas", { ref: canvasRef, "aria-label": `Preview van ${entry.map}` })
       : entry.kind === "open"
         ? h("img", {
-            src: `images/map-previews/${entry.key}.webp`,
+            src: `./images/map-previews/${entry.key}.webp`,
             alt: `Preview van ${entry.map}`,
             loading: "lazy",
             draggable: false,
@@ -750,7 +750,7 @@ function OpenStage({ entry, onStart, onBrowse }) {
     { className: "cm-open-stage", style: { "--card-color": entry.color } },
     h("img", {
       className: "cm-open-bg",
-      src: `images/map-previews/${entry.key}.webp`,
+      src: `./images/map-previews/${entry.key}.webp`,
       alt: "",
       draggable: false,
     }),

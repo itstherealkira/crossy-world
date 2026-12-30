@@ -13224,7 +13224,7 @@ function cl() {
               className: "intro-artwork",
               "aria-hidden": "true",
               children: (0, n.jsx)("img", {
-                src: "images/minigames-one-piece.webp",
+                src: "./images/minigames-one-piece.webp",
                 alt: "",
                 onLoad: () => r(!0),
                 onError: () => r(!0),

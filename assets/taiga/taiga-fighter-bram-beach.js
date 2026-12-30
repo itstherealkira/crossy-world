@@ -9,7 +9,7 @@ import { beachCineMethods } from './taiga-fighter-bram-beach-fin.js';
 
 const { clamp, mix, ease } = X;
 export const SEA = ['#0b4f9e', '#19a6f2', '#bff1ff'];
-const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = 'assets/taiga/bbeach-' + n + '.png'; return i; };
+const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = './assets/taiga/bbeach-' + n + '.png'; return i; };
 const ART = {};
 for (const n of ['body', 'torso', 'uarm', 'farm', 'thigh', 'shin', 'uarm-far', 'farm-far', 'thigh-far', 'shin-far', 'ring', 'wave', 'splash', 'shark']) ART[n] = img(n);
 export const beachArt = ART;

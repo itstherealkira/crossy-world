@@ -5,7 +5,7 @@ import { chloePose } from './taiga-fighter-chloe.js';
 import { drawBeach } from './taiga-fighter-bram-beach.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u;
 const ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
-const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = 'assets/taiga/bram-' + n + '.png'; return i; };
+const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = './assets/taiga/bram-' + n + '.png'; return i; };
 const P = { hair: img('hair') };
 for (const n of ['torso', 'uarm', 'farm', 'thigh', 'shin', 'uarm-far', 'farm-far', 'thigh-far', 'shin-far']) { P[n] = img(n); }
 const H = 44, K = H / 398, HIPY = 214, KNEE = 76, SOLE = 108, FLOOR = 232;

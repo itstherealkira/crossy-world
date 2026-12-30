@@ -30,7 +30,7 @@
     if (state.seen && mode !== 'always') return false;
     return hasWebGL();
   }
-  function load() { return modPromise || (modPromise = import('./maggs-intro.js')); }
+  function load() { return modPromise || (modPromise = import(new URL('./assets/maggs/maggs-intro.js', document.baseURI).href)); }
 
   function cover() {
     var c = document.createElement('div'); c.id = 'maggs-cover'; document.body.appendChild(c); return c;

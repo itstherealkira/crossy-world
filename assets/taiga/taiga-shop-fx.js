@@ -25,7 +25,7 @@ export function drawSkinned(g, tint, x, y, ss, paint) {
 
 /* Snow Burst: 5 getekende effecten (snow-burst.png, vakken van 400×400). */
 const SNOW = typeof Image !== 'undefined' ? new Image() : null;
-if (SNOW) SNOW.src = 'assets/taiga/snow-burst.png';
+if (SNOW) SNOW.src = './assets/taiga/snow-burst.png';
 const BURST = 0, SPIN = 1, CRESCENT = 2, ERUPT = 3, SLIDE = 4;
 const COLORS = { snow: ['#ffffff', '#cfe8ff', '#9ecbff'], star: ['#ffe27a', '#fff6c2', '#ffb52e'], candy: ['#ff3b4e', '#ffffff', '#ff8a97'] };
 function shape(g, kind, x, y, s) {

@@ -1,8 +1,0 @@
-# Static export of Crossy Worlds — no build step, the project root is published as-is.
-[build]
-  publish = "."
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200

@@ -26,7 +26,7 @@
 
   /* ====================================================================== card art */
   window.SALLY_CARD_SVG = `<circle cx="75" cy="72" r="64" fill="#ffd6e5"/><circle cx="75" cy="72" r="64" fill="none" stroke="#ff9cc0" stroke-width="3"/>
-    <image href="assets/sally-card.webp" x="26" y="0" width="98" height="140" preserveAspectRatio="xMidYMid slice"/>`;
+    <image href="./assets/sally-card.webp" x="26" y="0" width="98" height="140" preserveAspectRatio="xMidYMid slice"/>`;
 
   /* ====================================================================== styles */
   const STYLE = `
@@ -1382,7 +1382,7 @@ html.sb-open, html.sb-open body { overflow: hidden; }
       <div class="sb-panel"><div class="sb-tabs"></div><div class="sb-list"></div><div class="sb-colors"></div></div>
       <div class="sb-top">
         <div class="sb-left">
-          <div class="sb-who"><img src="assets/sally-card.webp" alt=""><div><b>SALLY</b><small>Slaapkamer</small></div></div>
+          <div class="sb-who"><img src="./assets/sally-card.webp" alt=""><div><b>SALLY</b><small>Slaapkamer</small></div></div>
           <div class="sb-hearts" role="status"><b></b><small></small></div>
         </div>
         <div class="sb-bar">

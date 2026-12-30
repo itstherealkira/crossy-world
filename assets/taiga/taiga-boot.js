@@ -27,7 +27,7 @@
   var params = new URLSearchParams(location.search);
 
   function reducedMotion() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  function load() { return modPromise || (modPromise = import('./taiga-intro.js')); }
+  function load() { return modPromise || (modPromise = import(new URL('./assets/taiga/taiga-intro.js', document.baseURI).href)); }
   function makeAudio() {
     try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; var c = new AC(); if (c.resume) c.resume(); return c; } catch (e) { return null; }
   }

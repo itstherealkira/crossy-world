@@ -1,7 +1,7 @@
 // Green-variant van Lia (costume 1): sakuraboom, 4-slags J-combo + wortel-zwaardaanval, K-wortels, finisher.
 import { ARENA } from './taiga-fighter-config.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * clamp(u, 0, 1);
-const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = 'assets/taiga/' + n; return i; };
+const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = './assets/taiga/' + n; return i; };
 const TRUNK = img('sakura-trunk.png'), CAN = img('sakura-canopy.png'), PET = img('sakura-petals.png');
 const TX = 240, TY = ARENA.platforms[0].y, SC = 0.8, FL = 232, STEPS = ['sak1', 'sak2', 'sak3', 'sak4', 'sak5', 'sak6'];
 export const isGreen = (f) => f.id === 'lia' && f.costume === 1;

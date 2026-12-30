@@ -2,7 +2,7 @@ import * as X from './taiga-fighter-pix.js';
 import { part } from './taiga-fighter-mip.js';
 // CHLOE: J = 3-hit combo (3e = uppercut), K = neck grab + diagonale speerworp, O = stenen-finisher.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u;
-const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = 'assets/taiga/chloe-' + n + '.png'; return i; };
+const img = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = './assets/taiga/chloe-' + n + '.png'; return i; };
 const P = {};
 for (const n of ['torso', 'uarm', 'farm', 'thigh', 'shin', 'uarm-far', 'farm-far', 'thigh-far', 'shin-far']) P[n] = img(n);
 const BEACH = img('torso-beach'), PB = {};

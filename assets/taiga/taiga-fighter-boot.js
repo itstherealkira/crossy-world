@@ -4,7 +4,7 @@
   'use strict';
   if (window.TaigaFighter) return;
   var modPromise = null, opening = false;
-  function load() { return modPromise || (modPromise = import('./taiga-fighter-game.js')); }
+  function load() { return modPromise || (modPromise = import(new URL('./assets/taiga/taiga-fighter-game.js', document.baseURI).href)); }
   window.TaigaFighter = {
     version: '1.0', current: null,
     open: function () {

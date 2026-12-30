@@ -1,5 +1,5 @@
 // Gekochte J-, K- en aura-VFX (frames uit eigen afbeeldingen). Alleen tekenen: de simulatie wordt nooit aangepast.
-const load = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = `assets/taiga/shopvfx/${n}.png`; return i; };
+const load = (n) => { if (typeof Image === 'undefined') return null; const i = new Image(); i.src = `./assets/taiga/shopvfx/${n}.png`; return i; };
 // n = frames, w = breedte in spelpixels, t = duur in s, ax/ay = ankerpunt in het beeld (0..1)
 export const SHEETS = {
   'j-swing': { n: 6, w: 70, t: 0.24, ax: 0.62, ay: 0.50 }, 'j-hit': { n: 7, w: 70, t: 0.30, ax: 0.69, ay: 0.51 },

@@ -32,7 +32,7 @@ import { drawKael, blitSprite, wardenFrame, houndFrame } from './taiga-fighter-k
 
 /** Kael's official reference art (portrait on the selection card and in the HUD). */
 const kaelRef = typeof Image !== 'undefined' ? new Image() : null;
-if (kaelRef) kaelRef.src = 'assets/taiga/kael-reference.png';
+if (kaelRef) kaelRef.src = './assets/taiga/kael-reference.png';
 export function drawKaelRef(g, w, h, crop) {
   const draw = () => {
     if (crop) g.drawImage(kaelRef, 52, 0, 108, 108, 0, 0, w, h);

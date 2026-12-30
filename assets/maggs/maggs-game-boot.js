@@ -7,10 +7,10 @@
 
   window.MAGGS_CARD_SVG =
     '<circle cx="75" cy="72" r="64" fill="#8fe3ee"/><circle cx="75" cy="72" r="64" fill="none" stroke="#ff7fb2" stroke-width="3"/>' +
-    '<image href="assets/maggs/maggs-card.webp" x="26" y="0" width="98" height="140" preserveAspectRatio="xMidYMid slice"/>';
+    '<image href="./assets/maggs/maggs-card.webp" x="26" y="0" width="98" height="140" preserveAspectRatio="xMidYMid slice"/>';
 
   var modPromise = null, opening = false;
-  function load() { return modPromise || (modPromise = import('./maggs-arcade.js')); }
+  function load() { return modPromise || (modPromise = import(new URL('./assets/maggs/maggs-arcade.js', document.baseURI).href)); }
 
   window.MaggsArcade = {
     game: null,

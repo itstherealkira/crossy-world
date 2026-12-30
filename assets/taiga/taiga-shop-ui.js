@@ -7,7 +7,7 @@ import { tintGradient } from './taiga-shop-fx.js';
 import { PETS } from './taiga-pets.js';
 import { LOAD_IMG } from './taiga-loadscreen.js';
 
-const IMG = 'assets/taiga/shop/';
+const IMG = './assets/taiga/shop/';
 /* Elk vak = uitsnede van shop.webp [x0,y0,x1,y1]; breed: op zijn eigen plek, staand (telefoon): opnieuw geplaatst. */
 const RECT = {
   title: [72, 10, 612, 155], search: [620, 40, 1055, 142], coins: [1190, 50, 1436, 142], close: [1478, 38, 1582, 142],
@@ -32,13 +32,13 @@ const FEATURED_MORE = ['weapon-scythe', 'pet-pando', 'jfx-fire', 'kfx-gogo', 'au
 const artCache = new Map();
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 const SKIN_ART = { 'xmas-sally': load(IMG + 'xmas-sally.png'), 'xmas-lia': load(IMG + 'xmas-lia.png') };
-const ABI_SHEET = load('assets/taiga/abi-frames.png');
-const FIGHTER_ART = { emco: [load('assets/taiga/el-emco_full.png'), 58, 150], lala: [load('assets/taiga/el-lala_full.png'), 68, 150], abi: [ABI_SHEET, 210, 180], paula: [load('assets/taiga/paula-frames.png'), 112, 156], aya: [load('assets/taiga/aya-frames.png'), 300, 240], eidaya: [load('assets/taiga/eidaya-frames.png'), 300, 240] };
+const ABI_SHEET = load('./assets/taiga/abi-frames.png');
+const FIGHTER_ART = { emco: [load('./assets/taiga/el-emco_full.png'), 58, 150], lala: [load('./assets/taiga/el-lala_full.png'), 68, 150], abi: [ABI_SHEET, 210, 180], paula: [load('./assets/taiga/paula-frames.png'), 112, 156], aya: [load('./assets/taiga/aya-frames.png'), 300, 240], eidaya: [load('./assets/taiga/eidaya-frames.png'), 300, 240] };
 const GIFT_KEYS = ['small', 'mystery', 'sack'];
 const GIFT_SHEETS = Object.fromEntries(GIFT_KEYS.map((k) => [k, load(IMG + `gift-open-${k}.png`)]));
 const GIFT_ART = Object.fromEntries(GIFT_KEYS.map((k) => [k, load(IMG + `gift-${k}.png`)]));
 const LOAD_ART = { menace: load(IMG + 'load-menace.png'), blossom: load(IMG + 'load-blossom.png') };
-const SNOW_SHEET = load('assets/taiga/snow-burst.png');
+const SNOW_SHEET = load('./assets/taiga/snow-burst.png');
 const ready = (i) => i.complete && i.naturalWidth > 0;
 const pending = () => { const c = document.createElement('canvas'); c.width = c.height = 1; c.dataset.pending = '1'; return c; };
 /* Kleur van het cadeau per soort: klein = rood (zoals getekend), mystery = paars, sack = goud. */
@@ -72,7 +72,7 @@ function icon(g, it) {
   }
 }
 const VFX_ART = { 'jfx-fire': ['j-hit', 2, 7], 'kfx-gogo': ['k-swing', 4, 8], 'aura-gogo': ['aura', 0, 8] };
-const SCY_ICON = load('assets/taiga/shopvfx/scy-weapon.png');
+const SCY_ICON = load('./assets/taiga/shopvfx/scy-weapon.png');
 export function itemArt(it) {
   if (it.kind === 'weapon') {
     if (!ready(SCY_ICON)) return pending();
