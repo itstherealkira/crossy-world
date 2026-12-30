@@ -1,0 +1,59 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble the website for GitHub Pages
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          mkdir -p _site/minigames
+          cp -a crossy-worlds/document/. _site/
+          cp -a crossy-worlds/. _site/minigames/
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          site_prefix = os.environ["BASE_PATH"].rstrip("/")
+          game_prefix = f"{site_prefix}/minigames"
+          static_path = re.compile(r'(?<![A-Za-z0-9.:/-])/(assets|styles|images|favicon|minigames)(?=/|[.?])')
+          for path in Path("_site/minigames").rglob("*"):
+              if path.suffix not in {".html", ".js", ".css"}:
+                  continue
+              original = path.read_text()
+              updated = static_path.sub(
+                  lambda match: f"{site_prefix if match.group(1) == 'minigames' else game_prefix}/{match.group(1)}",
+                  original,
+              )
+              if updated != original:
+                  path.write_text(updated)
+          PY
+          test -s _site/index.html
+          test -s _site/minigames/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
