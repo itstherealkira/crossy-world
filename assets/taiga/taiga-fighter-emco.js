@@ -14,17 +14,17 @@ const anker=(id,v,t)=>{const a=AN[id].a[v.row][fidx(v,t)];return{x:a[0],y:a[1]}}
 const P=(o)=>Object.assign({a:80,e:0,g:1,k:null,l:0,x:0,y:0,q:1,s:0},o);
 const mv=(n,t,w,h,fx,dmg)=>({n,t,w:P(w),h:P(h),fx,dmg});
 const MOVES={emco:[
- mv('Jab',[.14,.14,.2],{a:165,e:12,l:-.08,x:-3},{a:0,e:40,l:.14,x:6},{r:0,m:.5},4),
- mv('Uppercut',[.18,.16,.24],{a:110,e:16,q:.72,l:.22,x:-2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.2,m:.65},6),
- mv('Karatetrap',[.18,.18,.24],{a:130,e:14,k:100,g:1.1,l:-.05,x:-3,q:.94},{a:150,e:20,k:-42,g:2,l:-.3,x:6,q:1.02},{r:-.35,m:.65},7),
- mv('Beensveeg',[.2,.18,.26],{a:60,e:18,k:135,g:1.4,q:.7,l:.2,x:-4},{a:160,e:22,k:33,g:2.1,q:.66,l:-.05,x:7},{r:.1,m:.65,sy:.4},6),
- mv('Eindstoot',[.24,.2,.32],{a:178,e:28,l:-.32,x:-12,q:.86},{a:0,e:44,l:.32,x:16,q:1.02},{r:.1,m:.95},11)],
+ mv('Jab',[.09,.09,.13],{a:165,e:12,l:-.08,x:-3},{a:0,e:40,l:.14,x:6},{r:0,m:.5},4),
+ mv('Uppercut',[.12,.11,.16],{a:110,e:16,q:.72,l:.22,x:-2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.2,m:.65},6),
+ mv('Karatetrap',[.12,.12,.16],{a:130,e:14,k:100,g:1.1,l:-.05,x:-3,q:.94},{a:150,e:20,k:-42,g:2,l:-.3,x:6,q:1.02},{r:-.35,m:.65},7),
+ mv('Beensveeg',[.13,.12,.17],{a:60,e:18,k:135,g:1.4,q:.7,l:.2,x:-4},{a:160,e:22,k:33,g:2.1,q:.66,l:-.05,x:7},{r:.1,m:.65,sy:.4},6),
+ mv('Eindstoot',[.17,.14,.22],{a:178,e:28,l:-.32,x:-12,q:.86},{a:0,e:44,l:.32,x:16,q:1.02},{r:.1,m:.95},11)],
 lala:[
- mv('Jab',[.14,.14,.2],{a:160,e:12,l:-.08,x:-3},{a:0,e:38,l:.12,x:6},{r:.1,m:.5},4),
- mv('Uppercut',[.18,.16,.24],{a:100,e:16,q:.74,l:.2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.15,m:.65},6),
- mv('Karatetrap',[.18,.18,.24],{a:120,e:16,k:100,l:-.04,q:.94,x:-3},{a:145,e:22,k:-30,g:1.25,l:-.28,x:7},{r:-.3,m:.65},7),
- mv('Beensveeg',[.2,.18,.26],{a:60,e:18,k:130,g:1.2,q:.74,l:.18,x:-4},{a:155,e:24,k:42,g:1.6,q:.68,l:-.04,x:7},{r:.15,m:.65,sy:.4},6),
- mv('Cadeaufinale',[.24,.2,.32],{a:175,e:30,l:-.3,x:-10,q:.84},{a:0,e:44,l:.3,x:15,q:1.02},{r:.12,m:.95},11)]};
+ mv('Jab',[.09,.09,.13],{a:160,e:12,l:-.08,x:-3},{a:0,e:38,l:.12,x:6},{r:.1,m:.5},4),
+ mv('Uppercut',[.12,.11,.16],{a:100,e:16,q:.74,l:.2},{a:-68,e:40,l:-.14,x:7,y:8,q:1.12},{r:-1.15,m:.65},6),
+ mv('Karatetrap',[.12,.12,.16],{a:120,e:16,k:100,l:-.04,q:.94,x:-3},{a:145,e:22,k:-30,g:1.25,l:-.28,x:7},{r:-.3,m:.65},7),
+ mv('Beensveeg',[.13,.12,.17],{a:60,e:18,k:130,g:1.2,q:.74,l:.18,x:-4},{a:155,e:24,k:42,g:1.6,q:.68,l:-.04,x:7},{r:.15,m:.65,sy:.4},6),
+ mv('Cadeaufinale',[.17,.14,.22],{a:175,e:30,l:-.3,x:-10,q:.84},{a:0,e:44,l:.3,x:15,q:1.02},{r:.12,m:.95},11)]};
 const ST={emco:{sleeve:'#422d2b',edge:'#160b0a',hand:'#f7cdb0',leg:'#3a2c2e',ring:'#d9a98c',bits:['#ffefe2','#a8705a','#5a332a']},
  lala:{sleeve:'#d9a18c',edge:'#2a1014',hand:'#ffd9c6',leg:'#e5b09a',ring:'#ff4d6d',bits:['#fff','#ff4d6d','#b3122e'],net:1}};
 const lerp=(a,b,u)=>a+(b-a)*u,out=u=>1-(1-u)**3;
@@ -211,8 +211,8 @@ for(const id of ['emco','lala'])MOVES[id].forEach((v,i)=>v.row=i);
 let seed2=11;const R=()=>(seed2=(seed2*16807)%2147483647)/2147483647;
 export const elMethods={
   elActions(f){const I2=f.in,a=f.act;
-    /* één druk op J = één klap; de volgende kan pas halverwege het herstel, zodat alle drie de fases zichtbaar blijven */
-    if(!I2.buf.atk||(a&&!(a.type==='move'&&a.phase===2&&a.t>=a.m.t[0]+a.m.t[1]+a.m.t[2]*.5)))return;delete I2.buf.atk;
+    /* één druk op J = één klap; de volgende kan na het eerste derde van het herstel, zodat alle drie de fases zichtbaar blijven */
+    if(!I2.buf.atk||(a&&!(a.type==='move'&&a.phase===2&&a.t>=a.m.t[0]+a.m.t[1]+a.m.t[2]*.35)))return;delete I2.buf.atk;
     const N=MOVES[f.id].length;f.elStep=this.time-(f.elLast??-9)<1.2?((f.elStep||0)+1)%N:0;f.elLast=this.time;
     const k=PRE[f.id]+(f.elStep+1),from=f.id==='emco'&&a&&a.m&&a.m.vis?pose({move:a.m.vis,t:a.t,from:a.armFrom}).arm:null;const lalaFrom=f.id==='lala'&&a&&a.m&&a.m.vis?lalaPose({move:a.m.vis,t:a.t,from:a.lalaFrom}):null;this.startMove(f,k);
     if(f.id==='lala'){G=this;for(const e of this.fx.el)if(e.f0===f&&e.kind==='slash'&&e.fade==null)e.fade=e.t<0?0:FADE-1e-6; // vorige klap: meteen uitfaden (0,05 s)
