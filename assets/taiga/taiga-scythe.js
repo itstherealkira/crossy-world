@@ -1,7 +1,7 @@
 // Taiga's scythe: vasthouden, 5 J-aanvallen en eigen VFX. MOVES/scytheMove zijn zonder DOM.
 // Hand en schouder per character, gemeten op de idle-sprite: [handX, handY, schouderX, schouderY, mouwkleur, huid]
 const BODY = {
-  taiga: [3.4, -13.5, .5, -24.5, '#ecedf2'], akuma: [3.3, -13.8, .4, -24.5, '#7a0f1e'], kage: [3.2, -13.8, .4, -24.5, '#111a40'],
+  taiga: [-1.4, -18.8, -1.5, -31, '#b99b83'], akuma: [3.3, -13.8, .4, -24.5, '#7a0f1e'], kage: [3.2, -13.8, .4, -24.5, '#111a40'],
   hisoka: [7, -27, 2.6, -31.7, '#bfe2f5', '#f4e3ee'], kael: [2.4, -18.5, -.8, -29.6, '#2a2a38'], ase: [-1, -21, 0, -29.5, '#7cc0f5'],
   lia: [3.8, -12.8, 1.7, -23, '#f2c4a8'], chloe: [1.6, -19.7, 1, -31, '#e8d4d0'], bram: [.5, -18.4, -.8, -32, '#1a1f38'],
   eggi: [.8, -23.5, .3, -29.5, '#f0ece8'], venom: [-1, -15, 0, -24, '#e8b9a0'], liya: [3, -17.5, -1, -28, '#7a4a28'],

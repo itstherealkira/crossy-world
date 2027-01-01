@@ -1,0 +1,265 @@
+{
+ "j-slash-a": {
+  "naam": "j-slash-a",
+  "type": "slash",
+  "sheet": "mischa-j-slash-a.png",
+  "cel": [
+   122,
+   60
+  ],
+  "kolommen": 4,
+  "pivot": [
+   31,
+   30
+  ],
+  "kern": [
+   112,
+   53
+  ],
+  "anker": "hit",
+  "maat": 0.95,
+  "blend": "source-over",
+  "frames": [
+   {
+    "fase": "a",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   }
+  ]
+ },
+ "j-slash-b": {
+  "naam": "j-slash-b",
+  "type": "slash",
+  "sheet": "mischa-j-slash-b.png",
+  "cel": [
+   122,
+   59
+  ],
+  "kolommen": 4,
+  "pivot": [
+   31,
+   29
+  ],
+  "kern": [
+   112,
+   52
+  ],
+  "anker": "hit",
+  "maat": 0.95,
+  "blend": "source-over",
+  "frames": [
+   {
+    "fase": "a",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   }
+  ]
+ },
+ "j-impact": {
+  "naam": "j-impact",
+  "type": "hit",
+  "sheet": "mischa-j-impact.png",
+  "cel": [
+   87,
+   72
+  ],
+  "kolommen": 4,
+  "pivot": [
+   43,
+   36
+  ],
+  "kern": [
+   72,
+   59
+  ],
+  "anker": "hit",
+  "maat": 0.55,
+  "blend": "source-over",
+  "frames": [
+   {
+    "fase": "a",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 83
+   }
+  ]
+ },
+ "hollow-slash": {
+  "naam": "hollow-slash",
+  "type": "slash",
+  "sheet": "mischa-hollow-slash.png",
+  "cel": [
+   130,
+   62
+  ],
+  "kolommen": 4,
+  "pivot": [
+   34,
+   31
+  ],
+  "kern": [
+   120,
+   55
+  ],
+  "anker": "hit",
+  "maat": 0.95,
+  "blend": "source-over",
+  "frames": [
+   {
+    "fase": "a",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   }
+  ]
+ },
+ "grab-impact": {
+  "naam": "grab-impact",
+  "type": "hit",
+  "sheet": "mischa-grab-impact.png",
+  "cel": [
+   115,
+   79
+  ],
+  "kolommen": 4,
+  "pivot": [
+   57,
+   39
+  ],
+  "kern": [
+   96,
+   65
+  ],
+  "anker": "hit",
+  "maat": 0.55,
+  "blend": "source-over",
+  "frames": [
+   {
+    "fase": "a",
+    "ms": 33
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "i",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 50
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 66
+   },
+   {
+    "fase": "d",
+    "ms": 83
+   }
+  ]
+ }
+}

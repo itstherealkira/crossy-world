@@ -689,6 +689,7 @@ export class FightGame {
         const dmg = Math.min(m.dmg, a.id === 'comboFinish' ? 20 : m.dmg) * (f.diff.dmg || 1);
         this.applyHit(f, v, { dmg, kb: m.kb, ang: m.ang, dir: f.dir, sfx: m.sfx, id: a.id, fxp: m.fxp }, clamp(f.x + f.dir * (h.x + h.w / 2), v.x - 8, v.x + 8), box.y + box.h / 2);
         // Trip (beensveeg): in de simulatie, dus ook mét gekochte VFX en online gelijk
+        if (f.id === 'taiga' && a.id.startsWith('nt') && v.damage > before && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.neoHitFx(f, a, v);
         if (m.trip && v.damage > before && v.alive && !(v.liya && v.liya.armor)) {
           v.stun = 0.75; v.stunKind = 'slam'; v.tripped = true; v.hitstun = 0; v.vx = f.dir * 35; v.vy = -40;
         }
@@ -754,7 +755,7 @@ export class FightGame {
     this.freeze = Math.max(this.freeze, (COMBAT.hitstopMs / 1000) * (speed > 300 ? 1.4 : 1));
     this.fx.shake = Math.max(this.fx.shake, clamp(speed / 120, 1, 7));
     const col = att.def.color;
-    const own = !!(att && ((att.act && att.act.scythe !== undefined) || att.vfxOn || att.id === 'abi' || att.id === 'vaa' || att.id === 'paula' || att.id === 'emco' || att.id === 'lala' || isAya(att.id)));                 // gekochte VFX: standaard trefeffect weglaten
+    const own = !!(att && ((att.act && att.act.scythe !== undefined) || att.vfxOn || att.id === 'abi' || att.id === 'taiga' || att.id === 'vaa' || att.id === 'paula' || att.id === 'emco' || att.id === 'lala' || isAya(att.id)));                 // gekochte VFX: standaard trefeffect weglaten
     if (!own) { this.fx.spark(hx, hy, dir, '#fff', 6); this.fx.burst(hx, hy, col, 8, 110, 0.4, 2); }
     if (!own) this.fx.ring(hx, hy, '#fff', 2, 16 + Math.min(speed, 700) / 40, 0.22, 1);
     this.fx.text(String(Math.round(move.dmg)), hx, hy - 10, { color: '#ffd24a', size: 7, vy: -34, life: 0.6 });

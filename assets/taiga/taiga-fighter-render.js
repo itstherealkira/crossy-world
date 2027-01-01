@@ -376,7 +376,7 @@ export class Renderer {
     drawAyaFx(g, fx.aya);
     drawPaulaFx(g, fx.paula);
     drawElFx(g, fx.el);
-    drawNeoWorld(g, game.fighters, this.t);
+    drawNeoWorld(g, game.fighters, this.t, game);
     drawBeachFx(g, fx);
     drawSakura(g, game, 1);
     drawLiaFx(g, fx.lia, 1);
@@ -726,7 +726,7 @@ export class Renderer {
     if (f.stun > 0) { const sc = f.stunKind === 'gum' ? '#ff7ac8' : '#ff2a3d'; for (let i = 0; i < 3; i++) { const a2 = f.animT * 5 + i * 2.1; R(g, x + Math.cos(a2) * 8, y - (f.stunKind === 'slam' && f.anim === 'ko' ? 22 : bh + 8) + Math.sin(a2) * 2, 2, 2, '#ffd24a'); } g.globalAlpha = f.stunKind === 'gum' ? 0.4 : f.stunKind === 'slam' ? 0 : 0.25; g.fillStyle = sc; g.beginPath(); g.arc(x, cy, f.stunKind === 'gum' ? 17 : 16, 0, 7); g.fill(); g.globalAlpha = 1; if (f.stunKind === 'gum') { g.strokeStyle = '#ff9ad8'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x - 10 + i * 6, y); g.lineTo(x - 8 + i * 5, y - 6 - (i % 2) * 5); g.stroke(); } } }
     if (f.id === 'akuma' && ((f.act && f.act.id === 'demonRush') || (P && P.anim === 'charge'))) { g.globalAlpha = 0.35; g.fillStyle = '#ff2a3d'; g.beginPath(); g.arc(x, y - 18, 20 + Math.sin(this.t * 30) * 2, 0, 7); g.fill(); g.globalAlpha = 1; }
     if (f.id === 'ase' && f.ase.mode === 'special') { const k = 0.5 + 0.5 * Math.sin(this.t * 18); g.globalAlpha = 0.18 + 0.12 * k; g.fillStyle = '#7dffa0'; g.beginPath(); g.ellipse(x, cy, 13 + k * 2, bh / 2 + 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    if (f.act && f.act.type === 'move' && f.act.scythe === undefined && f.id !== 'paula' && f.id !== 'emco' && f.id !== 'lala' && !isAya(f.id) && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.atkTrail(g, f, x, y, o);
+    if (f.act && f.act.type === 'move' && f.act.scythe === undefined && f.id !== 'taiga' && f.id !== 'paula' && f.id !== 'emco' && f.id !== 'lala' && !isAya(f.id) && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.atkTrail(g, f, x, y, o);
     if (f.act && (f.act.id === 'bungeeGum' || (f.act.type === 'cast' && f.act.kind === 'texture') || f.act.type === 'recover')) { const u = Math.min(1, f.act.t / 0.3), k = 0.5 + 0.5 * Math.sin(this.t * 25); g.globalAlpha = 0.25 * u + 0.1 * k; g.fillStyle = '#ff7ac8'; g.beginPath(); g.ellipse(x, cy, 14, bh / 2 + 3, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     const pdy = P && P.dy ? P.dy : 0, clipY = P && P.clip != null ? P.clip : null, headless = f.noHead;
     if (clipY != null || headless) { g.save(); g.beginPath(); if (headless) g.rect(x - 160, y - bh * 0.7, 320, bh * 3); else g.rect(x - 160, y - 300, 320, clipY - (y - 300)); g.clip(); }
@@ -752,7 +752,6 @@ export class Renderer {
     if (headless) { const ty = y - bh * 0.7; R(g, x - 5, ty, 10, 2, '#a30d1a'); R(g, x - 3, ty - 2, 6, 2, '#c4101e'); if (Math.random() < 0.5) R(g, x + (Math.random() - 0.5) * 8, ty - 3 - Math.random() * 6, 2, 2, '#c4101e'); }
     if (f.stun > 0 && f.stunKind === 'stars') { for (let i = 0; i < 5; i++) { const a2 = this.t * 4 + i * 1.2566, sx = x + Math.cos(a2) * 13, sy = y - bh - 8 + Math.sin(a2) * 3.5; g.fillStyle = '#ffd24a'; g.fillRect(Math.round(sx) - 1, Math.round(sy) - 3, 2, 6); g.fillRect(Math.round(sx) - 3, Math.round(sy) - 1, 6, 2); g.fillStyle = '#fff6b0'; g.fillRect(Math.round(sx), Math.round(sy), 1, 1); } }
     if (f.spin) g.restore();
-    if (f.act && f.act.type === 'cast' && f.act.kind === 'deathNote') { const t = f.act.t; g.globalAlpha = Math.min(1, t * 2); g.strokeStyle = '#e0102a'; g.lineWidth = 1; g.beginPath(); g.arc(f.act.target.x, f.act.target.y - 18, 10 + Math.sin(t * 12) * 2 + t * 12, 0, 7); g.stroke(); g.globalAlpha = 1; }
   }
   /** Kage's Teleport Strike: locked destination, shown to everybody (silhouette + rune + beam + closing ring). */
   tpMarker(g, f) {
