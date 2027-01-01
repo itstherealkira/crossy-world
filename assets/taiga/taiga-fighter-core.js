@@ -11,6 +11,7 @@ import { eggiMethods, EGGI_MOVES } from './taiga-fighter-eggi.js';
 import { abiMethods, ABI_MOVES } from './taiga-fighter-abi.js';
 import { ayaMethods, AYA_MOVES, isAya } from './taiga-fighter-aya.js';
 import { sallyMethods, SALLY_MOVES } from './taiga-fighter-sally.js';
+import { mischaMethods, MISCHA_MOVES } from './taiga-fighter-mischa.js';
 import { bramMethods, BRAM_MOVES } from './taiga-fighter-bram.js';
 import { beachMethods, BEACH_MOVES } from './taiga-fighter-bram-beach.js';
 import { chloeMethods, CHLOE_MOVES } from './taiga-fighter-chloe.js';
@@ -26,7 +27,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 /* ------------------------------------------------------------------ effects (pure data, drawn by the renderer) */
-Object.assign(MOVES, LIA_MOVES, CHLOE_MOVES, BRAM_MOVES, BEACH_MOVES, EGGI_MOVES, SALLY_MOVES, ABI_MOVES, AYA_MOVES, PAULA_MOVES, EL_MOVES, NEO_MOVES, VAA_MOVES);
+Object.assign(MOVES, LIA_MOVES, CHLOE_MOVES, BRAM_MOVES, BEACH_MOVES, EGGI_MOVES, SALLY_MOVES, MISCHA_MOVES, ABI_MOVES, AYA_MOVES, PAULA_MOVES, EL_MOVES, NEO_MOVES, VAA_MOVES);
 
 const HIT_LISTS = ['parts', 'rings', 'slashes', 'sally', 'abi', 'aya', 'paula', 'el', 'vaa', 'bbeach', 'lia', 'streaks', 'arcs', 'swirls'];
 export class FX {
@@ -36,7 +37,7 @@ export class FX {
   dropSince(m) { HIT_LISTS.forEach((k, i) => { if (this[k].length > m[i]) this[k].length = m[i]; }); }
   reset() {
     this.parts = []; this.texts = []; this.rings = []; this.slashes = []; this.sigils = []; this.clones = [];
-    this.lia = []; this.abi = []; this.aya = []; this.paula = []; this.el = []; this.vaa = []; this.sally = []; this.bbeach = []; this.cards = []; this.gums = []; this.streaks = []; this.ghosts = []; this.arcs = []; this.swirls = [];
+    this.lia = []; this.abi = []; this.aya = []; this.paula = []; this.el = []; this.vaa = []; this.sally = []; this.mischa = []; this.bbeach = []; this.cards = []; this.gums = []; this.streaks = []; this.ghosts = []; this.arcs = []; this.swirls = [];
     this.flash = null; this.tint = { color: '#000', a: 0, to: 0 }; this.shake = 0; this.banner = null; this.hearts = [];
   }
   burst(x, y, color, n = 10, sp = 120, life = 0.5, size = 2, grav = 200) {
@@ -103,7 +104,7 @@ export class Fighter {
     this.resetRound();
   }
   resetRound() {
-    this.stocks = COMBAT.stocks; this.finisherUsed = false; this.cd = { sk1: 0, sk2: 0, atk: 0, grab: 0 };
+    this.stocks = COMBAT.stocks; this.finisherUsed = false; this.miUsed = false; this.cd = { sk1: 0, sk2: 0, atk: 0, grab: 0 };
     this.spawn(false);
   }
   spawn(respawn) {
@@ -113,6 +114,7 @@ export class Fighter {
     this.damage = 0; this.hitstun = 0; this.stun = 0; this.stunImmune = 0; this.invuln = respawn ? COMBAT.respawnInvuln : 0.6;
     this.act = null; this.chain = null; this.comboN = 0; this.comboT = 0; this.landT = 0; this.dropT = 0;
     this.dead = false; this.koing = 0; this.respawnT = 0; this.pose = null; this.alpha = 1; this.kbSpeed = 0;
+    if (this.id === 'mischa') { this.mi = null; this.speedMul = 1; this.miStep = -1; this.miQ = false; this.cd.miU = this.cd.miI = 0; }
     this.held = null; this.sallyVoid = null; this.sallyDown = false; this.bbDown = false; this.bbSit = 0; this.spin = 0; this.knock = null; this.sit = null; this.venomLock = 0; this.biteStacks = 0; this.noHead = false;
     this.anim = 'idle'; this.animT = 0; this.prev = null; this.showNote = false; this.in.buf = {}; this.stunKind = 'note'; this.tripped = false;
   }
@@ -188,7 +190,7 @@ export class FightGame {
     this.updateAse(dt);
     this.updateVenom(dt);
     this.updateLiya(dt);
-    this.updateSally(dt);
+    this.updateSally(dt); this.updateMischa(dt);
     this.updateBeach(dt);
     for (const f of this.fighters) this.animate(f, dt);
     this.updateCam(rawDt);
@@ -232,7 +234,7 @@ export class FightGame {
     }
     if (f.dead) { f.respawnT -= dt; if (f.respawnT <= 0 && f.stocks > 0 && this.state === 'fight') { f.spawn(true); this.emit('respawn', f); } return; }
     if (f.held) {                                                // grabbed: fully controlled by the grabber
-      const g = f.held; if (!g.alive || !g.act || (g.act.type !== 'grab' && g.act.type !== 'ase' && g.act.type !== 'lia' && g.act.type !== 'chloe' && g.act.type !== 'bram' && g.act.type !== 'eggi' && g.act.type !== 'sally' && g.act.type !== 'venom' && g.act.type !== 'liya') || g.act.victim !== f) this.releaseGrab(f); else return;
+      const g = f.held; if (!g.alive || !g.act || (g.act.type !== 'grab' && g.act.type !== 'ase' && g.act.type !== 'lia' && g.act.type !== 'chloe' && g.act.type !== 'bram' && g.act.type !== 'eggi' && g.act.type !== 'sally' && g.act.type !== 'mischa' && g.act.type !== 'venom' && g.act.type !== 'liya') || g.act.victim !== f) this.releaseGrab(f); else return;
     }
 
     if (f.hitstun > 0) f.hitstun -= dt;
@@ -339,6 +341,7 @@ export class FightGame {
     if (f.id === 'lia') { this.liaActions(f); return; }
     if (f.id === 'chloe') { this.chloeActions(f); return; }
     if (f.id === 'eggi') { this.eggiActions(f); return; }
+    if (f.id === 'mischa') { this.mischaActions(f); return; }
     if (f.id === 'sally') { this.sallyActions(f); return; }
     if (f.id === 'abi') { this.abiActions(f); return; }
     if (f.id === 'vaa') { this.vaaActions(f); return; }
@@ -474,6 +477,7 @@ export class FightGame {
   updateAct(f, dt) {
     if (f.act.type === 'eggi') { this.eggiAct(f, f.act, dt); return; }
     if (f.act.type === 'sally') { this.sallyAct(f, f.act, dt); return; }
+    if (f.act.type === 'mischa') { this.mischaAct(f, f.act, dt); return; }
     if (f.act.type === 'bram') { this.bramAct(f, f.act, dt); return; }
     if (f.act.type === 'chloe') { this.chloeAct(f, f.act, dt); return; }
     if (f.act.type === 'lia' && f.act.green) { this.sakuraAct(f, f.act, dt); return; }
@@ -515,6 +519,7 @@ export class FightGame {
     a.phase = a.t < s ? 0 : a.t < s + c ? 1 : a.t < s + c + r ? 2 : 3;
     if (a.id === 'teleportStrike') this.updateTeleportAct(f, a, prevPhase, dt);
     if (a.phase === 1 && prevPhase === 0) {
+      if (f.id === 'mischa') this.mischaStrikeFx(f, a);
       if (f.id === 'lia') this.liaStrikeFx(f, a);
       if (a.id === 'demonRush') { a.dashing = true; this.emit('rush', f); }
       if (a.id === 'bungeeGum') this.spawnGum(f);
@@ -698,6 +703,7 @@ export class FightGame {
         if (isAya(f.id) && v.damage > before) this.ayaHit(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2, !f.vfxOn && !(f.shop && f.shop.replaceFx));
         if (f.id === 'paula' && v.damage > before && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.paulaHitFx(f, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2);
         if ((f.id === 'emco' || f.id === 'lala') && v.damage > before && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.elHitFx(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2);
+        if (f.id === 'mischa' && v.damage > before) this.mischaHitFx(f, m, v, clamp(f.x + f.dir * (h.x + h.w * 0.8), v.x - 7, v.x + 7), box.y + box.h / 2);
         if (f.id === 'lia') this.liaHitFx(f, a, v.x, box.y + box.h / 2);
         if (isGreen(f)) { if (m.anim.startsWith('sak')) { v.hitstun = Math.min(v.hitstun, 0.1); v.vx *= 0.15; }   // wel raak, maar meteen weer vrij om terug te slaan
           this.emit('sfx', 'sakHit'); this.fx.burst(v.x, box.y + box.h / 2, '#ff8fbd', 12, 150, 0.4, 2, 120); }
@@ -755,7 +761,7 @@ export class FightGame {
     this.freeze = Math.max(this.freeze, (COMBAT.hitstopMs / 1000) * (speed > 300 ? 1.4 : 1));
     this.fx.shake = Math.max(this.fx.shake, clamp(speed / 120, 1, 7));
     const col = att.def.color;
-    const own = !!(att && ((att.act && att.act.scythe !== undefined) || att.vfxOn || att.id === 'abi' || att.id === 'taiga' || att.id === 'vaa' || att.id === 'paula' || att.id === 'emco' || att.id === 'lala' || isAya(att.id)));                 // gekochte VFX: standaard trefeffect weglaten
+    const own = !!(att && ((att.act && att.act.scythe !== undefined) || att.vfxOn || att.id === 'abi' || att.id === 'taiga' || att.id === 'mischa' || att.id === 'vaa' || att.id === 'paula' || att.id === 'emco' || att.id === 'lala' || isAya(att.id)));                 // gekochte VFX: standaard trefeffect weglaten
     if (!own) { this.fx.spark(hx, hy, dir, '#fff', 6); this.fx.burst(hx, hy, col, 8, 110, 0.4, 2); }
     if (!own) this.fx.ring(hx, hy, '#fff', 2, 16 + Math.min(speed, 700) / 40, 0.22, 1);
     this.fx.text(String(Math.round(move.dmg)), hx, hy - 10, { color: '#ffd24a', size: 7, vy: -34, life: 0.6 });
@@ -800,7 +806,7 @@ export class FightGame {
     else if (f.held) a = f.held.act && f.held.act.type === 'lia' && f.held.act.down ? 'ko' : 'hurt';
     else if (f.hitstun > 0) a = f.kbSpeed > 240 ? 'knockback' : 'hurt';
     else if (f.stun > 0 && f.stunKind === 'crouch') a = 'land';
-    else if (f.act && (f.act.type === 'lia' || f.act.type === 'chloe' || f.act.type === 'bram' || f.act.type === 'eggi' || f.act.type === 'sally')) a = f.act.anim;
+    else if (f.act && (f.act.type === 'lia' || f.act.type === 'chloe' || f.act.type === 'bram' || f.act.type === 'eggi' || f.act.type === 'sally' || f.act.type === 'mischa')) a = f.act.anim;
     else if (f.stun > 0) a = f.stunKind === 'slam' ? 'ko' : 'stunned';
     else if (f.id === 'ase' && this.aseAnim(f)) a = f._aa;
     else if (f.id === 'venom' && this.venomAnim(f)) a = f._va;
@@ -814,7 +820,8 @@ export class FightGame {
     if (f.id === 'liya' && f.liya.form === 'titan' && !f.pose && a !== 'xf') a = this.liyaTitanize(a);
     if (a !== f.anim) { f.prev = { anim: f.anim, t: f.animT }; f.anim = a; f.animT = 0; } else f.animT += dt;
     if (!f.held) f.chRot = 0;
-    if ((f.id === 'lia' || f.id === 'chloe' || f.id === 'bram' || f.id === 'eggi' || f.id === 'sally' || f.id === 'abi' || f.id === 'paula' || f.id === 'emco' || f.id === 'lala' || f.id === 'taiga' || isAya(f.id)) && !f.pose && f.act && f.act.type === 'move' && a === f.act.m.anim) f.animT = f.act.t;   // pose loopt exact gelijk met de hitbox, ook tijdens hitstop
+    if ((f.id === 'lia' || f.id === 'chloe' || f.id === 'bram' || f.id === 'eggi' || f.id === 'sally' || f.id === 'mischa' || f.id === 'abi' || f.id === 'paula' || f.id === 'emco' || f.id === 'lala' || f.id === 'taiga' || isAya(f.id)) && !f.pose && f.act && f.act.type === 'move' && a === f.act.m.anim) f.animT = f.act.t;   // pose loopt exact gelijk met de hitbox, ook tijdens hitstop
+    if (!f.pose && f.act && f.act.type === 'mischa' && a === f.act.anim) f.animT = f.act.t;
   }
 
   /* ---------------- finishers (cinematic) ---------------- */
@@ -826,7 +833,7 @@ export class FightGame {
     f.dir = t.x >= f.x ? 1 : -1; if (Math.abs(t.x - f.x) < 4) f.dir = -t.dir;
     this.cine = { kind, att: f, tgt: t, t: 0, camX: midx, camY: midy, zoom: kind === 'deathNoteExecution' ? 2.1 : kind === 'royalFlush' ? 1.55 : 1.7, step: 0, len: FINISHERS[kind].length, o: {}, tx0: t.x, ty0: t.y, ax0: f.x, ay0: f.y };
     for (const o of this.fighters) o.pose = { anim: 'idle', hidden: false };
-    this.proj = []; this.waves = []; this.scars = []; this.rifts = []; this.fx.sally = []; this.bwaves = []; this.fx.bbeach = [];
+    this.proj = []; this.waves = []; this.mwaves = []; this.fx.mischa = []; this.scars = []; this.rifts = []; this.fx.sally = []; this.bwaves = []; this.fx.bbeach = [];
     for (const o of this.fighters) { o.sallyVoid = null; o.sallyDown = false; o.bbDown = false; o.bbSit = 0; }
     if (kind === 'bramWhistle' || kind === 'eggiLullaby' || kind === 'sallyAbduct' || kind === 'bramSharks') { this.cine.zoom = 1; this.cine.camX = 240; this.cine.camY = 160; }
     if (kind === 'crimsonHound') this.kaelFinisherSetup(this.cine);
@@ -1000,5 +1007,5 @@ export class FightGame {
     this.endMatch(att, tgt, 'finisher'); this.endDelay = 0.01; this.timeScale = 1;
   }
 }
-Object.assign(FightGame.prototype, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods, vaaMethods);
+Object.assign(FightGame.prototype, mischaMethods, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods, vaaMethods);
 FightGame.prototype.liaPlatforms = ARENA.platforms;

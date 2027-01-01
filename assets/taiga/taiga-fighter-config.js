@@ -173,6 +173,12 @@ export const CHARACTERS = {
     maxHP: 100, runMul: 1.05, jumpMul: 1.04, color: '#1d8892', w: 14, h: 43,
     kit: { atk: 'sa1', s1: null, s2: null, fin: 'sallyAbduct' },
   },
+  mischa: {
+    id: 'mischa', name: 'MISCHA', title: 'The Hollow Dancer', npc: false, order: 16,
+    moves: ['ATTACK (J) — combo, tap 7×: sword uppercut, jab, karate kick, cross, collar grab + 3 punches, sword uppercut, launching thrust', 'COLLAR GRAB (U, 8 s) · SNOW STEP dash (I, 6 s)', 'ICHI (K or click) — at 100%+ damage Ichi says "Click me": HOLLOW for 20 s, once per match', 'HOLLOW — J: 6 sword attacks · U: reaping grab · I: crescent wave (costs Hollow time)'],
+    maxHP: 100, runMul: 1.06, jumpMul: 1.05, color: '#8fc8ff', w: 14, h: 44,
+    kit: { atk: 'mj1', s1: null, s2: null, fin: null },
+  },
   abi: {
     id: 'abi', name: 'ABI', title: 'The Street Striker', npc: false, order: 11, shopOnly: 'char-abi',
     moves: ['ATTACK (J) — 6-hit combo, tap 6×: jab, spinning elbow, rising knee, low sweep, roundhouse, axe kick', 'SHOP — unlock Abi under Skins for 1000 coins'],

@@ -17,6 +17,7 @@ import { drawEggi } from './taiga-fighter-eggi.js';
 import { drawEggiCine } from './taiga-fighter-eggi-fin.js';
 import { drawSally, drawSallyCar, drawRifts, drawSallyFx, drawSallyVictim } from './taiga-fighter-sally.js';
 import { drawAbi, drawAbiFx } from './taiga-fighter-abi.js';
+import { drawMischa, drawMischaBack, drawMischaSnow, drawMischaFx } from './taiga-fighter-mischa.js';
 import { isAya, drawAya, drawAyaFx, drawDown, drawAyaMoon, drawAyaStars } from './taiga-fighter-aya.js';
 import { drawSallyCine } from './taiga-fighter-sally-fin.js';
 import { drawBram, drawBramCine } from './taiga-fighter-bram.js';
@@ -224,6 +225,7 @@ export function drawFighter(g, id, anim, animT, x, y, dir, o = {}) {
   if (id === 'paula') { drawPaula(g, anim, animT, x, y, dir, o); return; }
   if (id === 'abi') { drawAbi(g, anim, animT, x, y, dir, o); return; }
   if (id === 'sally') { drawSally(g, anim, animT, x, y, dir, o); return; }
+  if (id === 'mischa') { drawMischa(g, anim, animT, x, y, dir, o); return; }
   if (id === 'bram') { drawBram(g, anim, animT, x, y, dir, o); return; }
   if (id === 'chloe') { drawChloe(g, anim, animT, x, y, dir, o); return; }
   if (id === 'lia') { drawLia(g, anim, animT, x, y, dir, o); return; }
@@ -352,7 +354,7 @@ export class Renderer {
     // projectiles
     for (const p of game.proj) { if (p.kind === 'bullet') { this.bullet(g, p); continue; } if (p.kind === 'gum') { this.gumTip(g, p); continue; } if (p.kind === 'card') { this.cardProj(g, p); continue; } g.save(); g.translate(p.x, p.y); g.rotate(p.spin); R(g, -5, -1, 10, 2, '#dfe6f5'); R(g, -1, -5, 2, 10, '#9fb0d6'); g.restore(); R(g, p.x - p.dir * 12, p.y - 1, 8, 2, 'rgba(120,180,255,.5)'); }
     // melee swoosh
-    for (const f of game.fighters) if (f.act && f.act.type === 'move' && f.act.phase === 1 && f.act.scythe === undefined && f.act.box && f.id !== 'taiga' && f.id !== 'kael' && f.id !== 'emco' && f.id !== 'lala' && f.id !== 'lia' && f.id !== 'sally' && f.id !== 'abi' && f.id !== 'vaa' && f.id !== 'paula' && f.id !== 'taiga' && !isAya(f.id) && !(f.id === 'bram' && f.costume) && !(f.shop && f.shop.replaceFx) && !f.vfxOn) this.swoosh(g, f);
+    for (const f of game.fighters) if (f.act && f.act.type === 'move' && f.act.phase === 1 && f.act.scythe === undefined && f.act.box && f.id !== 'mischa' && f.id !== 'taiga' && f.id !== 'kael' && f.id !== 'emco' && f.id !== 'lala' && f.id !== 'lia' && f.id !== 'sally' && f.id !== 'abi' && f.id !== 'vaa' && f.id !== 'paula' && f.id !== 'taiga' && !isAya(f.id) && !(f.id === 'bram' && f.costume) && !(f.shop && f.shop.replaceFx) && !f.vfxOn) this.swoosh(g, f);
     // cinematic cards + gum strands (Royal Straight Flush)
     for (const st of fx.gums) this.strand(g, st);
     for (const c of fx.cards) this.cineCard(g, c);
@@ -371,7 +373,7 @@ export class Renderer {
     this.cos.draw(g);
     if (!game.cine) { this.vfx.draw(g); this.scy.draw(g); }
     drawSallyFx(g, fx);
-    drawAbiFx(g, fx.abi);
+    drawAbiFx(g, fx.abi); for (const f of game.fighters) if (f.id === 'mischa') drawMischaSnow(g, f, f.x, f.y); drawMischaFx(g, fx.mischa, game.mwaves);
     drawVaaFx(g, fx.vaa);
     drawAyaFx(g, fx.aya);
     drawPaulaFx(g, fx.paula);
@@ -717,6 +719,7 @@ export class Renderer {
     if ((f.id === 'taiga' || f.id === 'hisoka') && f.prev && f.animT < 0.075) { o.prev = f.prev; o.blend = f.animT / 0.075; }     // smooth transitions between animations
     if (f.id === 'kage' && f.alpha < 1 && f.act && f.act.id === 'teleportStrike') o.alpha = f.alpha;
     if (P && P.dx) o.dx = P.dx;
+    if (f.id === 'mischa') { o.hollow = !!(f.mi && f.mi.hollow > 0); if (!P) drawMischaBack(g, f, x, y, this.t); }
     const bh = f.bh || 34, cy = y - bh / 2;
     if (f.spin) { g.save(); g.translate(x, cy); g.rotate(f.spin * f.dir); g.translate(-x, -cy); }
     // shadow
@@ -726,7 +729,7 @@ export class Renderer {
     if (f.stun > 0) { const sc = f.stunKind === 'gum' ? '#ff7ac8' : '#ff2a3d'; for (let i = 0; i < 3; i++) { const a2 = f.animT * 5 + i * 2.1; R(g, x + Math.cos(a2) * 8, y - (f.stunKind === 'slam' && f.anim === 'ko' ? 22 : bh + 8) + Math.sin(a2) * 2, 2, 2, '#ffd24a'); } g.globalAlpha = f.stunKind === 'gum' ? 0.4 : f.stunKind === 'slam' ? 0 : 0.25; g.fillStyle = sc; g.beginPath(); g.arc(x, cy, f.stunKind === 'gum' ? 17 : 16, 0, 7); g.fill(); g.globalAlpha = 1; if (f.stunKind === 'gum') { g.strokeStyle = '#ff9ad8'; g.lineWidth = 1; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x - 10 + i * 6, y); g.lineTo(x - 8 + i * 5, y - 6 - (i % 2) * 5); g.stroke(); } } }
     if (f.id === 'akuma' && ((f.act && f.act.id === 'demonRush') || (P && P.anim === 'charge'))) { g.globalAlpha = 0.35; g.fillStyle = '#ff2a3d'; g.beginPath(); g.arc(x, y - 18, 20 + Math.sin(this.t * 30) * 2, 0, 7); g.fill(); g.globalAlpha = 1; }
     if (f.id === 'ase' && f.ase.mode === 'special') { const k = 0.5 + 0.5 * Math.sin(this.t * 18); g.globalAlpha = 0.18 + 0.12 * k; g.fillStyle = '#7dffa0'; g.beginPath(); g.ellipse(x, cy, 13 + k * 2, bh / 2 + 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    if (f.act && f.act.type === 'move' && f.act.scythe === undefined && f.id !== 'taiga' && f.id !== 'paula' && f.id !== 'emco' && f.id !== 'lala' && !isAya(f.id) && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.atkTrail(g, f, x, y, o);
+    if (f.act && f.act.type === 'move' && f.act.scythe === undefined && f.id !== 'taiga' && f.id !== 'mischa' && f.id !== 'paula' && f.id !== 'emco' && f.id !== 'lala' && !isAya(f.id) && !f.vfxOn && !(f.shop && f.shop.replaceFx)) this.atkTrail(g, f, x, y, o);
     if (f.act && (f.act.id === 'bungeeGum' || (f.act.type === 'cast' && f.act.kind === 'texture') || f.act.type === 'recover')) { const u = Math.min(1, f.act.t / 0.3), k = 0.5 + 0.5 * Math.sin(this.t * 25); g.globalAlpha = 0.25 * u + 0.1 * k; g.fillStyle = '#ff7ac8'; g.beginPath(); g.ellipse(x, cy, 14, bh / 2 + 3, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     const pdy = P && P.dy ? P.dy : 0, clipY = P && P.clip != null ? P.clip : null, headless = f.noHead;
     if (clipY != null || headless) { g.save(); g.beginPath(); if (headless) g.rect(x - 160, y - bh * 0.7, 320, bh * 3); else g.rect(x - 160, y - 300, 320, clipY - (y - 300)); g.clip(); }
@@ -887,6 +890,7 @@ export function drawPortrait(cv, id, dir, costume = 0, skin = null) {
   else if (isAya(id)) { const k = n / 64; g.translate(n / 2 - 2 * k * dir, 124 * k); g.scale(2.5 * k, 2.5 * k); drawAya(g, id, 'idle', 0, 0, 0, dir, {}); }
   else if (id === 'emco' || id === 'lala') { const k = n / 64; g.translate(n / 2, 130 * k); g.scale(2.5 * k, 2.5 * k); drawEl(g, id, 'idle', 0, 0, 0, dir, {}); }
   else if (id === 'paula') { const k = n / 64; g.translate(n / 2 - 3 * k * dir, 130 * k); g.scale(2.6 * k, 2.6 * k); drawPaula(g, 'idle', 0, 0, 0, dir, {}); }
+  else if (id === 'mischa') { const k = n / 64; g.translate(n / 2 - 2 * k * dir, 124 * k); g.scale(2.4 * k, 2.4 * k); drawMischa(g, 'idle', 0, 0, 0, dir, { skin }); }
   else if (id === 'abi') { const k = n / 64; g.translate(n / 2 - 3 * k * dir, 122 * k); g.scale(2.6 * k, 2.6 * k); drawAbi(g, 'idle', 0, 0, 0, dir, {}); }
   else if (id === 'vaa') { const k = n / 64; g.translate(n / 2, 122 * k); g.scale(2.35 * k, 2.35 * k); drawVaa(g, 'idle', 0, 0, 0, dir, {}); }
   else if (id === 'eggi') { const k = n / 64; g.translate(n / 2, 100 * k); g.scale(1.9 * k, 1.9 * k); drawEggi(g, 'idle', 0, 0, 0, dir, {}); }

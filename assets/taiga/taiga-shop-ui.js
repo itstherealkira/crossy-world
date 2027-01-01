@@ -31,7 +31,7 @@ const FEATURED_MORE = ['weapon-scythe', 'pet-pando', 'jfx-fire', 'kfx-gogo', 'au
 /* ---------------- itemtekeningen (eigen pixel-art) ---------------- */
 const artCache = new Map();
 const load = (src) => { const i = new Image(); i.src = src; return i; };
-const SKIN_ART = { 'xmas-sally': load(IMG + 'xmas-sally.png'), 'xmas-lia': load(IMG + 'xmas-lia.png') };
+const SKIN_ART = { 'xmas-sally': load(IMG + 'xmas-sally.png'), 'xmas-lia': load(IMG + 'xmas-lia.png'), 'xmas-mischa': load(IMG + 'xmas-mischa.png') };
 const ABI_SHEET = load('./assets/taiga/abi-frames.png');
 const FIGHTER_ART = { emco: [load('./assets/taiga/el-emco_full.png'), 58, 150], lala: [load('./assets/taiga/el-lala_full.png'), 68, 150], abi: [ABI_SHEET, 210, 180], paula: [load('./assets/taiga/paula-frames.png'), 112, 156], aya: [load('./assets/taiga/aya-frames.png'), 300, 240], eidaya: [load('./assets/taiga/eidaya-frames.png'), 300, 240] };
 const GIFT_KEYS = ['small', 'mystery', 'sack'];

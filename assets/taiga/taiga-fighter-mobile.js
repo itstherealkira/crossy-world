@@ -52,7 +52,8 @@ export class TouchControls {
     if (f.id === 'emco' || f.id === 'lala') { this.btnEls.atk.textContent = 'J'; this.btnEls.sk1.hidden = this.btnEls.sk2.hidden = this.btnEls.kick.hidden = true; }
     if (f.id === 'paula') { this.btnEls.atk.textContent = 'MIC'; this.btnEls.sk1.hidden = this.btnEls.sk2.hidden = this.btnEls.kick.hidden = true; }
     if (f.id === 'abi') { this.btnEls.atk.textContent = 'COMBO'; this.btnEls.sk1.hidden = this.btnEls.sk2.hidden = this.btnEls.kick.hidden = true; }
-    this.btnEls.kick.hidden = this.btnEls.kick.hidden && f.id !== 'liya';
+    if (f.id === 'mischa') { const h = f.mi && f.mi.hollow > 0; this.btnEls.atk.textContent = 'COMBO'; this.btnEls.sk1.hidden = this.btnEls.sk2.hidden = this.btnEls.kick.hidden = false; this.btnEls.sk1.textContent = h ? 'REAP' : 'GRAB'; this.btnEls.sk2.textContent = h ? 'WAVE' : 'DASH'; this.btnEls.kick.textContent = 'ICHI'; }
+    this.btnEls.kick.hidden = this.btnEls.kick.hidden && f.id !== 'liya' && f.id !== 'mischa';
     this.btnEls.harp.hidden = f.id !== 'liya' || f.liya.form === 'titan'; this.btnEls.car.hidden = f.id !== 'liya' || f.liya.form === 'titan';
     if (f.id === 'liya') { const Ti = f.liya.form === 'titan'; this.btnEls.kick.textContent = Ti ? 'HUMAN' : 'TITAN'; this.btnEls.sk1.textContent = Ti ? 'BITE' : 'U'; this.btnEls.atk.textContent = Ti ? 'SMASH' : 'PUNCH'; this.btnEls.sk2.hidden = true; }
     if (f.id !== 'ase' && this.btnEls.jump.textContent !== 'JUMP') this.btnEls.jump.textContent = 'JUMP';

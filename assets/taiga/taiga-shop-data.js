@@ -39,6 +39,7 @@ export const ITEMS = [
   skin('eggi', 'candy', 'Candy Eggi', 'rare', 'A sweet little seraph.'),
   skin('venom', 'aurora', 'Aurora Venom', 'rare', 'Dunk under the northern lights.'),
   skin('liya', 'gold', 'Golden Liya', 'epic', 'Climb in style.'),
+  { ...skin('mischa', 'xmas', 'Christmas Mischa', 'epic', 'Santa hat, red winter dress and jingle boots.'), price: 1200, art: 'xmas-mischa', noDeal: true },
   { ...skin('sally', 'xmas', 'Christmas Sally', 'epic', 'Santa hat, snowflake sweater and jingle bell.'), price: 1200, art: 'xmas-sally', noDeal: true },
   { ...skin('lia', 'xmas', 'Lia Green', 'epic', 'The Christmas witch, with Lia Green moves.'), price: 1000, art: 'xmas-lia', noDeal: true },
   gift('small', 'Small Present', 'common', 250, 'Coins inside: 100 (30%), 200 (40%), 300 (20%), 600 (10%).'),

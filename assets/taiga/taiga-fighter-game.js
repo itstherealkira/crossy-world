@@ -1,6 +1,7 @@
 import { SS } from './taiga-fighter-config.js';
 // Taiga · THE LAST NIGHT — controller: screens, input, game loop (requestAnimationFrame + fixed physics step),
 // singleplayer ladder, local multiplayer, pause, cleanup. One instance at a time (window.TaigaFighter.current).
+import { mischaPrompt } from './taiga-fighter-mischa.js';
 import { STEP, W, H, CHARACTERS, ROSTER, DIFFICULTY, LADDER_DEFAULT, KEYMAPS, KEYMAP_SOLO_EXTRA, STORE_KEY, KAEL_DEFAULT_WEAPON } from './taiga-fighter-config.js';
 import { connect, inviteId, Lockstep, withRandom, withRealRandom, seeded } from './taiga-fighter-net.js';
 import { FightGame } from './taiga-fighter-core.js';
@@ -55,6 +56,7 @@ export class TaigaFighterGame {
       this.on(o, 'gesturestart', (e) => e.preventDefault()); this.on(o, 'contextmenu', (e) => e.preventDefault()); this.on(o, 'dblclick', (e) => e.preventDefault());
       this.on(o, 'click', (e) => { const b = e.target.closest('[data-a]'); if (b) { this.audio.unlock(); this.act(b.dataset.a); } });
       this.on(o, 'pointerdown', () => this.audio.unlock());
+      this.on(this.cv, 'pointerdown', (e) => this.clickIchi(e));
       this.on(this.q('.tf-pausebtn'), 'click', () => this.pause(true));
       this.on(window, 'resize', () => this.layout());
       const vols = this.qa('.tf-vol input, .xm-vol input'), sync = (v) => vols.forEach((j) => { j.value = v; j.style.setProperty('--v', (v * 100) + '%'); });
@@ -256,7 +258,7 @@ export class TaigaFighterGame {
     if (this.mode === 'multi') players = [{ char: ROSTER[this.picks[0]], human: true, costume: this.costumes[0], weapon: this.weapons[0] }, { char: ROSTER[this.picks[1]], human: true, costume: this.costumes[1], weapon: this.weapons[1] }];
     else { const lad = this.ladder(); const diff = DIFFICULTY[Math.min(DIFFICULTY.length - 1, this.ladderIdx + (this.loops || 0))]; const opp = lad[this.ladderIdx % lad.length]; players = [{ char: ROSTER[this.picks[0]], human: true, costume: this.costumes[0], weapon: this.weapons[0] }, { char: opp, human: false, diff, costume: ROSTER[this.picks[0]] === 'hisoka' ? 1 - this.costumes[0] : opp === 'liya' ? Math.floor(Math.random() * 2) : (Math.random() < 0.5 ? 1 : 0) }]; }
     this.game = new FightGame(players, (n, d) => this.onEvent(n, d), { entrance: true });
-    this.game.fighters.forEach((f) => { if (!f.human) f.ai = new AI(f.id === 'akuma' ? 'aggressive' : f.id === 'hisoka' ? 'trickster' : f.id === 'kael' ? 'duelist' : f.id === 'ase' ? 'hooper' : f.id === 'venom' ? 'baller' : f.id === 'liya' ? 'climber' : f.id === 'sally' ? 'driver' : f.id === 'bram' && f.costume ? 'surfer' : 'tactical'); });
+    this.game.fighters.forEach((f) => { if (!f.human) f.ai = new AI(f.id === 'akuma' ? 'aggressive' : f.id === 'hisoka' ? 'trickster' : f.id === 'kael' ? 'duelist' : f.id === 'ase' ? 'hooper' : f.id === 'venom' ? 'baller' : f.id === 'liya' ? 'climber' : f.id === 'sally' ? 'driver' : f.id === 'mischa' ? 'hollow' : f.id === 'bram' && f.costume ? 'surfer' : 'tactical'); });
     const wallet = new ShopStore(localStorage), looks = players.map((p, i) => (p.human ? this.looks[i] || wallet.loadout(p.char) : null));
     this.withLoadScreen(players.map((p) => p.char), looks, () => this.launchFight(players, looks));
   }
@@ -312,7 +314,7 @@ export class TaigaFighterGame {
     const A = this.audio; if (this.destroyed) return;
     switch (n) {
       case 'go': A.sfx('go'); break; case 'jump': A.sfx('jump'); break; case 'land': break;
-      case 'swing': { const mv = d.id; const m = { punchLight: 'punch', punchHeavy: 'punchHeavy', kick: 'kick', comboFinish: 'kickHeavy', kael1: 'punch', kael2: 'punch', kael3: 'punchHeavy', kaelSword: 'sword', kaelPistol: 'kReload', shadowSlash: 'sword', demonRush: 'rush', shadowThrow: 'throw', cardFlick: 'card', cardSlash: 'slice', bungeeGum: 'gum', lia1: 'punch', lia2: 'punch', lia3: 'punchHeavy', liaUp: 'punchHeavy', liaLeap: 'jump', sa1: 'slSwish', sa2: 'slSwish', sa3: 'slSwish', sa4: 'slSwish', sa5: 'slSwish', sa6: 'slSwish', sa7: 'slSwish', sa8: 'slSpin', brb1: 'bbSwing', brb2: 'bbSwing', brb3: 'bbSwing', brb4: 'bbSwing', brb5: 'bbSwing', brb6: 'bbSwing' }[mv]; if (m) A.sfx(m); break; }
+      case 'swing': { const mv = d.id; const m = { punchLight: 'punch', punchHeavy: 'punchHeavy', kick: 'kick', comboFinish: 'kickHeavy', kael1: 'punch', kael2: 'punch', kael3: 'punchHeavy', kaelSword: 'sword', kaelPistol: 'kReload', shadowSlash: 'sword', demonRush: 'rush', shadowThrow: 'throw', cardFlick: 'card', cardSlash: 'slice', bungeeGum: 'gum', lia1: 'punch', lia2: 'punch', lia3: 'punchHeavy', liaUp: 'punchHeavy', liaLeap: 'jump', sa1: 'slSwish', sa2: 'slSwish', sa3: 'slSwish', sa4: 'slSwish', sa5: 'slSwish', sa6: 'slSwish', sa7: 'slSwish', sa8: 'slSpin', mj1: 'slSwish', mj2: 'slSwish', mj3: 'slSwish', mj4: 'slSwish', mj7: 'slSwish', mj8: 'slSpin', mh1: 'slSwish', mh2: 'slSwish', mh3: 'slSwish', mh4: 'slSwish', mh5: 'slSpin', mh6: 'slSpin', miDash: 'slSpin', brb1: 'bbSwing', brb2: 'bbSwing', brb3: 'bbSwing', brb4: 'bbSwing', brb5: 'bbSwing', brb6: 'bbSwing' }[mv]; if (m) A.sfx(m); break; }
       case 'hit': this.renderer.cos.hit(d.att, d.v, d.move, d.tier); A.sfx(d.move.sfx && d.move.sfx !== 'knifeHit' ? 'hit' : 'knifeHit'); if (d.speed > 330 || d.tier === 'strong') A.sfx('knock'); break;
       case 'liyaSfx': A.sfx('liya_' + d.k); break;
       case 'noteOpen': A.sfx('noteOpen'); break; case 'scribble': A.sfx('scribble'); break; case 'noteHit': case 'stunned': A.sfx('stun'); break;
@@ -446,6 +448,12 @@ export class TaigaFighterGame {
     else if (code === 'Enter' || code === 'Space' || (P2 ? code === 'Period' : code === 'KeyJ')) this.confirmPick();
   }
   keymapsFor(slot) { if (this.mode === 'online') return [KEYMAPS[0], KEYMAP_SOLO_EXTRA]; const maps = [KEYMAPS[slot]]; if (this.mode === 'single' && slot === 0) maps.push(KEYMAP_SOLO_EXTRA); return maps; }
+  clickIchi(e) {
+    const game = this.game; if (this.screen !== 'game' || !game) return;
+    const r = this.cv.getBoundingClientRect(), cam = game.cam;
+    const wx = ((e.clientX - r.left) / r.width * W - W / 2) / cam.zoom + cam.x, wy = ((e.clientY - r.top) / r.height * H - H / 2) / cam.zoom + cam.y;
+    if (game.fighters.some((f) => f.human && mischaPrompt(f) && f.mi && Math.abs(wx - f.mi.x) < 24 && Math.abs(wy - (f.mi.y - 8)) < 26)) this.gameKey(KEYMAPS[0].kick[0]);
+  }
   gameKey(code) {
     if (this.mode === 'online') { for (const m of this.keymapsFor(0)) for (const a of ACTIONS) if (m[a] && m[a].includes(code)) this.lock?.presses.push(PRESS[a]); return; }
     this.game.fighters.forEach((f, slot) => {

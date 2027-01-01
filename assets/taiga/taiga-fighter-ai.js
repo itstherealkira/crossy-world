@@ -60,6 +60,7 @@ export class AI {
     else if (style === 'hooper') this.ase(f, g, tgt, dx, dy, adx, dir, ready, d);
     else if (style === 'climber') this.liya(f, g, tgt, dx, dy, adx, dir, ready, d);
     else if (style === 'driver') this.sally(f, g, tgt, dx, dy, adx, dir, ready, d);
+    else if (style === 'hollow') this.mischa(f, g, tgt, dx, dy, adx, dir, ready, d);
     else if (style === 'surfer') this.surfer(f, g, tgt, dx, dy, adx, dir, ready, d);
     else this.kage(f, g, tgt, dx, dy, adx, dir, ready, d);
     if (edge && !I.x) I.x = 0;
@@ -83,6 +84,21 @@ export class AI {
     if (ready && level && adx < 38 && Math.random() < d.aggro) { f.dir = dir; f.press('atk'); return; }
     if (ready && level && f.grounded && adx > 40 && adx < 150 && !(f.cd.bbK > 0) && Math.random() < 0.5 * d.aggro) { f.dir = dir; f.press('kick'); return; }
     I.x = adx > 24 ? dir : 0;
+    if (f.grounded && adx < 80 && level && Math.random() < 0.06) f.press('jump');
+  }
+
+  mischa(f, g, tgt, dx, dy, adx, dir, ready, d) {
+    const I = f.in, level = Math.abs(dy) < 30, hol = f.mi && f.mi.hollow > 0;
+    if (ready && f.grounded && f.damage >= 100 && !f.miUsed && adx > 45) { f.press('kick'); return; }     // Ichi, op veilige afstand (of dichtbij bij 130%+)
+    if (ready && f.grounded && f.damage >= 130 && !f.miUsed) { f.press('kick'); return; }
+    if (ready && level && adx < (hol ? 46 : 36)) {
+      f.dir = dir;
+      if (!(f.cd.miU > 0) && Math.random() < 0.25 * d.aggro) { f.press('sk1'); return; }
+      if (Math.random() < d.aggro) { f.press('atk'); return; }
+    }
+    if (ready && level && adx > 55 && adx < (hol ? 190 : 110) && !(f.cd.miI > 0) && Math.random() < 0.55 * d.aggro) { f.dir = dir; f.press('sk2'); return; }
+    if (f.act && f.act.mi && Math.random() < 0.6 * d.aggro) f.press('atk');        // combo doorzetten
+    I.x = adx > 22 ? dir : 0;
     if (f.grounded && adx < 80 && level && Math.random() < 0.06) f.press('jump');
   }
 
