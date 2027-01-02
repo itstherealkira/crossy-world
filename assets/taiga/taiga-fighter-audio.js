@@ -35,6 +35,10 @@ export class FighterAudio {
     if (!this.ctx || this.muted) return;
     switch (name) {
       // Sally
+      case 'kbClick': this.noise(0.018, { f: 3400, q: 3, vol: 0.09 }); this.tone(190, 0.025, { type: 'triangle', to: 120, vol: 0.06 }); break;
+      case 'kbThock': this.noise(0.04, { f: 1300, q: 2, vol: 0.16 }); this.tone(110, 0.09, { type: 'triangle', to: 60, vol: 0.24 }); this.noise(0.025, { f: 2600, q: 4, vol: 0.06, at: 0.05 }); break;
+      case 'kbSpring': this.tone(130, 0.22, { type: 'sine', to: 520, vol: 0.2 }); this.noise(0.05, { f: 1200, q: 2, vol: 0.14 }); break;
+      case 'kbCrack': this.noise(0.09, { f: 4200, to: 700, q: 1.2, vol: 0.34 }); this.tone(220, 0.14, { type: 'square', to: 48, vol: 0.2 }); [0.07, 0.12, 0.19].forEach((at, i) => this.noise(0.02, { f: 3000 + i * 700, q: 5, vol: 0.1, at })); break;
       case 'slSwish': this.noise(0.09, { f: 2400, to: 900, q: 2, vol: 0.14 }); break;
       case 'slSpin': this.noise(0.28, { f: 600, to: 3200, q: 3, vol: 0.2 }); break;
       case 'slHit': this.noise(0.07, { f: 3200, to: 900, q: 1.5, vol: 0.22 }); this.tone(130, 0.11, { type: 'triangle', to: 55, vol: 0.3 }); this.tone(1800, 0.07, { type: 'triangle', to: 1200, vol: 0.07 }); break;

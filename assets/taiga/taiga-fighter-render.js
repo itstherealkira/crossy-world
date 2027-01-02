@@ -9,7 +9,8 @@ import { drawEl, drawElFx } from './taiga-fighter-emco.js';
 import { Pets } from './taiga-pets.js';
 import { CosmeticFx, drawSkinned } from './taiga-shop-fx.js';
 import { drawVfx } from './taiga-fighter-venom-vfx.js';
-import { W, H, SS, ARENA, MOVES, CHARACTERS } from './taiga-fighter-config.js';
+import { W, H, SS, ARENA, MOVES, CHARACTERS, applyMap } from './taiga-fighter-config.js';
+import { drawKeyboard, keyboardReady, offY, scaleZ } from './taiga-fighter-keyboard.js';
 import { drawHisoka, drawCard, HISOKA_PAL } from './taiga-fighter-hisoka.js';
 export { HISOKA_PAL };
 import { drawSakura } from './taiga-fighter-sakura.js';
@@ -136,7 +137,7 @@ steps.push(['Zegels & boek', () => {
 }]);
 
 export async function buildAssets(progress = () => {}) {
-  await vaaReady();
+  applyMap('night'); await vaaReady(); await keyboardReady();
   for (let i = 0; i < steps.length; i++) {
     progress(i / steps.length, steps[i][0]);
     await new Promise((r) => setTimeout(r, 40));
@@ -145,6 +146,7 @@ export async function buildAssets(progress = () => {}) {
   progress(1, 'Klaar');
 }
 export const assetsReady = () => !!LAYERS.stage;
+export const stageLayers = () => [LAYERS.sky, LAYERS.moon, LAYERS.far, LAYERS.temples, LAYERS.stage].filter(Boolean);
 /** the stage without the floating platforms (Venom's Ultimate Dunk): only the main island stays */
 function stageMain() {
   if (LAYERS.stageMain) return LAYERS.stageMain;
@@ -297,14 +299,16 @@ export class Renderer {
     const shx = fx.shake ? (Math.random() - 0.5) * fx.shake : 0, shy = fx.shake ? (Math.random() - 0.5) * fx.shake : 0;
     const mid = game.fighters.reduce((s, f) => s + f.x, 0) / game.fighters.length, sway = (mid - 240) / 240;
     g.translate(W / 2 + shx, H / 2 + shy); g.scale(cam.zoom, cam.zoom); g.translate(-cam.x, -cam.y);
-    g.drawImage(LAYERS.sky, -2 * sway, 0); const aya = game.cine && game.cine.kind === 'ayaFatality' ? game.cine : null;
-    g.globalAlpha = 1 - (aya ? aya.o.moon || 0 : 0); g.drawImage(LAYERS.moon, -3 * sway, 0); g.globalAlpha = 1; if (aya) drawAyaMoon(g, aya);
+    const aya = game.cine && game.cine.kind === 'ayaFatality' ? game.cine : null;
     const hound = game.cine && game.cine.kind === 'crimsonHound' ? game.cine : null;
     const fat = game.cine && game.cine.kind === 'fatality' ? game.cine : null;
+    const ult = game.cine && game.cine.kind === 'ultimateDunk' ? game.cine : null;
+    if (ARENA.depth) drawKeyboard(g, game); else {
+    g.drawImage(LAYERS.sky, -2 * sway, 0); 
+    g.globalAlpha = 1 - (aya ? aya.o.moon || 0 : 0); g.drawImage(LAYERS.moon, -3 * sway, 0); g.globalAlpha = 1; if (aya) drawAyaMoon(g, aya);
     this.vael(g, t); g.drawImage(LAYERS.far, -6 * sway, 0);
     if (hound) this.redMoon(g, hound);
     if (fat) this.greenMoon(g, fat);
-    const ult = game.cine && game.cine.kind === 'ultimateDunk' ? game.cine : null;
     g.drawImage(LAYERS.temples, 0, 0);
     if (ult && ult.o.plat > 0) { g.drawImage(stageMain(), 0, 0); if (ult.o.plat < 1) { g.globalAlpha = 1 - ult.o.plat; g.drawImage(LAYERS.stage, Math.sin(this.t * 60) * 1.2 * (1 - ult.o.plat), 0); g.globalAlpha = 1; } } else if (!(game.cine && game.cine.o.noStage)) g.drawImage(LAYERS.stage, 0, 0);
     if (hound) { g.globalAlpha = 0.45 * (hound.o.dark || 0); g.fillStyle = '#1c0006'; g.fillRect(-60, -60, W + 120, H + 120); g.globalAlpha = 1; }
@@ -313,6 +317,7 @@ export class Renderer {
     for (let i = 0; i < 3; i++) { const sx = [70, 410, 240][i], sy = [60, 70, 190][i] + Math.sin(t * 1.3 + i) * 4; g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 2 + i); g.save(); g.translate(sx, sy); g.rotate(t * 0.4 * (i % 2 ? 1 : -1)); g.drawImage(LAYERS.seal, -13, -13); g.restore(); }
     g.globalAlpha = 1; R(g, 230, 204, 9, 3, '#0a090d'); R(g, 230, 203, 9, 1, '#d4a24a'); R(g, 233, 204, 3, 2, '#c4101e');   // Death Note op het podium
     if (!this.low) for (let i = 0; i < 14; i++) { const ex = (i * 97 + t * 8) % 480, ey = 270 - ((i * 53 + t * (12 + i)) % 290); R(g, ex, ey, 1, 1, i % 3 ? '#ff3a4a' : '#7a2a5a'); }
+    }
     // Hisoka traps + Kage's teleport destination markers (under the fighters)
     this.traps(g, game);
     for (const f of game.fighters) if (f.act && f.act.id === 'teleportStrike' && f.act.phase === 0 && f.act.dest) this.tpMarker(g, f);
@@ -321,7 +326,7 @@ export class Renderer {
     for (const st of fx.streaks) { const u = st.life / st.max; g.globalAlpha = u; g.strokeStyle = st.color; g.lineWidth = st.w * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(st.x0, st.y0); g.lineTo(st.x1, st.y1); g.stroke(); }
     g.globalAlpha = 1;
     // fighters (a grabbed fighter circles around the grabber: behind, then in front)
-    const order = [...game.fighters].sort((a, b) => this.depth(a) - this.depth(b));
+    const order = [...game.fighters].sort((a, b) => (ARENA.depth ? a.z - b.z : 0) || this.depth(a) - this.depth(b));
     drawSakura(g, game, 0);
     drawLiaFx(g, fx.lia, 0);
     if (game.cine && game.cine.kind === 'chloeStones') drawChloeBack(g, game.cine);
@@ -333,7 +338,9 @@ export class Renderer {
     if (game.cine && game.cine.kind === 'bramSharks') drawBeachCine(g, game.cine, false, drawFighter);
     if (!game.cine) drawBeachWaves(g, game, false, t);
     this.pets.draw(g);
-    for (const f of order) this.fighter(g, f, alpha);
+    for (const f of order) this.row(g, f, alpha);
+    // effecten en projectielen gebruiken platte simulatiecoördinaten: schuif ze mee met de rij
+    g.save(); if (ARENA.depth) g.translate(0, order.reduce((s, f) => s + offY(f.x, f.z), 0) / order.length);
     if (!game.cine) for (const c of game.scars || []) drawSallyCar(g, c, t);
     if (!game.cine) drawBeachWaves(g, game, true, t);
     if (game.cine && game.cine.kind === 'bramSharks') drawBeachCine(g, game.cine, true, drawFighter);
@@ -387,6 +394,7 @@ export class Renderer {
     if (game.cine && game.cine.kind === 'liaElbow') drawLiaOverlay(g, game.cine);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const tx of fx.texts) { const u = tx.life / tx.max, pop = tx.pop ? 1 + Math.max(0, 0.5 - (1 - u) * 2) : 1; g.save(); g.translate(Math.round(tx.x), Math.round(tx.y)); g.rotate(tx.rot); g.globalAlpha = Math.min(1, u * 2); g.font = `bold ${Math.round(tx.size * pop)}px monospace`; g.fillStyle = '#000'; g.fillText(tx.str, 1, 1); g.fillStyle = tx.color; g.fillText(tx.str, 0, 0); g.restore(); }
+    g.restore();
     g.restore();
     // screen layers
     if (game.state === 'entrance' && game.entrance.kind === 'spotlight') this.spotlight(g, game, cam);
@@ -704,6 +712,18 @@ export class Renderer {
     const len = Math.min(34, Math.abs(p.x - p.x0));
     g.globalAlpha = 0.35; R(g, p.dir > 0 ? p.x - len : p.x, p.y - 0.5, len, 1, '#ffe9a8'); g.globalAlpha = 0.8; R(g, p.dir > 0 ? p.x - len / 3 : p.x, p.y - 0.5, len / 3, 1, '#ffd46a'); g.globalAlpha = 1;
     R(g, p.x - 2, p.y - 1, 4, 2, '#fff6d0');
+  }
+  /** 2.5D: schaal en hoogte per rij; bij W/S een eigen zijstap-animatie met nabeelden. */
+  row(g, f, alpha) {
+    if (!ARENA.depth) { this.fighter(g, f, alpha); return; }
+    const x = f.px + (f.x - f.px) * alpha, floor = ARENA.platforms[0].y, off = offY(x, f.z), s = scaleZ(f.z);
+    const draw = (dy, k = 1) => { g.save(); g.translate(x, floor + off + dy); g.scale(s * k, s / k); g.translate(-x, -floor); this.fighter(g, f, alpha); g.restore(); };
+    if (!f.grounded && !f.dead) { g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, floor + off, 7 * s, 2 * s, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (!f.depthWalk) { draw(0); return; }
+    const step = Math.sin(this.t * 22);
+    for (let i = 2; i > 0; i--) { g.save(); g.globalAlpha = 0.18; drawFighter(g, f.id, 'run', f.animT, x, floor + off - f.depthWalk * i * 5, f.dir, { costume: f.costume, alpha: 0.22 / i }); g.restore(); }
+    // W (weg van de camera): smal en verend; S (naar de camera): breder en zwaarder
+    const was = f.anim; f.anim = 'run'; draw(-Math.abs(step) * 2, f.depthWalk < 0 ? 0.92 - 0.04 * Math.abs(step) : 1.05 + 0.04 * Math.abs(step)); f.anim = was;
   }
   fighter(g, f, alpha) {
     if (f.pose && f.pose.gone) return;                             // abducted

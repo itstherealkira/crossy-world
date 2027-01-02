@@ -1,3 +1,4 @@
+import { kbLane } from './taiga-fighter-keyboard.js';
 // MISCHA · J = combo (kraaggreep + 3 klappen), U = greep, I = Sneeuwstap / Hollow-golf, K = Ichi ("Click me") bij 100%+ → Hollow (20 s).
 // Frames komen uit haar eigen sprites (mischa-*-frames.png), VFX uit de aangeleverde sheets. Zie mischa-frames.json / mischa-vfx.json.
 // Simulatie (mischaMethods) is deterministisch zoals de rest: alleen Math.random binnen de stap.
@@ -103,7 +104,7 @@ export const mischaMethods = {
         st.hollow = MISCHA.hollow.time; f.speedMul = MISCHA.hollow.speed; f.miStep = -1; f.cd.miU = f.cd.miI = 0; a.anim = 'victory';
         this.fx.ring(f.x, f.y - 24, '#ffffff', 6, 70, 0.5, 3); this.fx.burst(f.x, f.y - 24, '#ffffff', 40, 220, 0.8, 2, 60); this.fx.shake = 10; this.fx.doFlash('#ffffff', 0.35);
         this.fx.text('HOLLOW', f.x, f.y - 62, { color: '#dff0ff', size: 11, vy: -18, life: 1 });
-        for (const v of this.enemies(f)) if (Math.hypot(v.x - f.x, v.y - f.y) < 55 && v.invuln <= 0 && !v.held) { v.vx = (v.x >= f.x ? 1 : -1) * 220; v.vy = -170; v.grounded = false; v.plat = null; v.hitstun = 0.35; }
+        for (const v of this.enemies(f)) if (Math.hypot(v.x - f.x, v.y - f.y) < 55 && v.invuln <= 0 && !v.held && kbLane(f, v)) { v.vx = (v.x >= f.x ? 1 : -1) * 220; v.vy = -170; v.grounded = false; v.plat = null; v.hitstun = 0.35; }
         this.emit('sfx', 'miSnow');
       }
       if (T >= MISCHA.hollow.trans) { f.act = null; f.invuln = 0.5; }
@@ -111,7 +112,7 @@ export const mischaMethods = {
       if (f.grounded) f.vx *= 0.9;
       if (T >= G.open && T <= G.shut) {
         const range = hol ? G.hRange : G.range;
-        const v = this.enemies(f).find((o) => { const dx = (o.x - f.x) * f.dir; return o.invuln <= (a.combo && o.miTouched > this.time - 0.5 ? 0.5 : 0) && !o.held && !o.sallyVoid && !o.koing && !(o.liya && (o.liya.armor || o.liya.form === 'titan')) && dx > -8 && dx < range && Math.abs(o.y - f.y) < 28; });
+        const v = this.enemies(f).find((o) => { const dx = (o.x - f.x) * f.dir; return kbLane(f, o) && o.invuln <= (a.combo && o.miTouched > this.time - 0.5 ? 0.5 : 0) && !o.held && !o.sallyVoid && !o.koing && !(o.liya && (o.liya.armor || o.liya.form === 'titan')) && dx > -8 && dx < range && Math.abs(o.y - f.y) < 28; });
         if (v) {
           if (v.act) this.cancelAct(v);
           v.act = null; v.stun = 0; v.hitstun = 0; v.knock = null; v.sit = null; v.showNote = false; v.alpha = 1; v.spin = 0; v.chain = null;

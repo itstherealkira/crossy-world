@@ -314,7 +314,7 @@ export const venomMethods = {
   venomPickHoop(x, y) {
     let best = null, bd = Infinity;
     for (const sp of VENOM_HOOPS) {
-      const p = ARENA.platforms.find((q) => q.id === sp.plat), rimX = sp.x + sp.side * 22, rimY = p.y - 74, d = Math.hypot(rimX - x, rimY - y);
+      const p = ARENA.platforms.find((q) => q.id === sp.plat) || ARENA.platforms[0], rimX = sp.x + sp.side * 22, rimY = p.y - 74, d = Math.hypot(rimX - x, rimY - y);
       if (d < bd) { bd = d; best = { sp, p, rimX, rimY }; }
     }
     return best;

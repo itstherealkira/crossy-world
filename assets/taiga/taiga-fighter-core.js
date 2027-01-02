@@ -6,6 +6,7 @@ import { neoMethods, NEO_MOVES } from './taiga-fighter-neo.js';
 import { elMethods, EL_MOVES, elFxStep } from './taiga-fighter-emco.js';
 import { paulaMethods, PAULA_MOVES } from './taiga-fighter-paula.js';
 import { STEP, PHYS, COMBAT, ARENA, CHARACTERS, MOVES, FINISHERS, DIFFICULTY, KAEL_DEFAULT_WEAPON, VENOM } from './taiga-fighter-config.js';
+import { kbMethods, kbLane } from './taiga-fighter-keyboard.js';
 import { liaMethods, LIA_MOVES } from './taiga-fighter-lia.js';
 import { eggiMethods, EGGI_MOVES } from './taiga-fighter-eggi.js';
 import { abiMethods, ABI_MOVES } from './taiga-fighter-abi.js';
@@ -113,7 +114,7 @@ export class Fighter {
     this.dir = this.slot === 0 ? 1 : -1; this.grounded = false; this.plat = null; this.jumps = PHYS.maxJumps; this.coyote = 0;
     this.damage = 0; this.hitstun = 0; this.stun = 0; this.stunImmune = 0; this.invuln = respawn ? COMBAT.respawnInvuln : 0.6;
     this.act = null; this.chain = null; this.comboN = 0; this.comboT = 0; this.landT = 0; this.dropT = 0;
-    this.dead = false; this.koing = 0; this.respawnT = 0; this.pose = null; this.alpha = 1; this.kbSpeed = 0;
+    this.z = 0; this.depthWalk = 0; this.kbMem = null; this.dead = false; this.koing = 0; this.respawnT = 0; this.pose = null; this.alpha = 1; this.kbSpeed = 0;
     if (this.id === 'mischa') { this.mi = null; this.speedMul = 1; this.miStep = -1; this.miQ = false; this.cd.miU = this.cd.miI = 0; }
     this.held = null; this.sallyVoid = null; this.sallyDown = false; this.bbDown = false; this.bbSit = 0; this.spin = 0; this.knock = null; this.sit = null; this.venomLock = 0; this.biteStacks = 0; this.noHead = false;
     this.anim = 'idle'; this.animT = 0; this.prev = null; this.showNote = false; this.in.buf = {}; this.stunKind = 'note'; this.tripped = false;
@@ -133,7 +134,7 @@ export class FightGame {
   constructor(players, events = () => {}, opts = {}) {
     this.emit = events; this.fx = new FX();
     this.fighters = players.map((p, i) => new Fighter(p.char, i, p));
-    this.scars = []; this.bwaves = []; this.rifts = []; this.balls = []; this.cars = []; this.hoop = null; this.vhoops = []; this.vballs = []; this.vcam = null; this.proj = []; this.waves = []; this.tethers = []; this.traps = []; this.cine = null; this.freeze = 0; this.timeScale = 1; this.time = 0;
+    this.kbBroken = new Set(); this.kbWaves = []; this.scars = []; this.bwaves = []; this.rifts = []; this.balls = []; this.cars = []; this.hoop = null; this.vhoops = []; this.vballs = []; this.vcam = null; this.proj = []; this.waves = []; this.tethers = []; this.traps = []; this.cine = null; this.freeze = 0; this.timeScale = 1; this.time = 0;
     this.state = 'countdown'; this.countdown = 2.2; this.over = null; this.cam = { x: 240, y: 135, zoom: 1 }; this.overT = 0; this.endDelay = 0;
     this.pendingResult = null; this.entrance = null;
     if (opts.entrance) this.setupEntrance();
@@ -160,7 +161,7 @@ export class FightGame {
     }
     return best;
   }
-  canFinisher(f) { return !!this.finisherTarget(f) && f.hitstun <= 0 && f.stun <= 0 && !f.act; }
+  canFinisher(f) { const t = this.finisherTarget(f); return !!t && !t.depthWalk && f.hitstun <= 0 && f.stun <= 0 && !f.act; }
 
   /* ---------------- main step (fixed dt) ---------------- */
   step(rawDt) {
@@ -193,6 +194,7 @@ export class FightGame {
     this.updateSally(dt); this.updateMischa(dt);
     this.updateBeach(dt);
     for (const f of this.fighters) this.animate(f, dt);
+    this.kbStep(dt);
     this.updateCam(rawDt);
   }
 
@@ -215,7 +217,7 @@ export class FightGame {
   updateFighter(f, dt) {
     const I = f.in;
     for (const k in I.buf) { I.buf[k] -= dt; if (I.buf[k] <= 0) delete I.buf[k]; }
-    f.px = f.x; f.py = f.y;
+    f.px = f.x; f.py = f.y; f.depthWalk = 0;
     f.invuln = Math.max(0, f.invuln - dt); f.stunImmune = Math.max(0, f.stunImmune - dt); f.landT = Math.max(0, f.landT - dt);
     f.cd.sk1 = Math.max(0, f.cd.sk1 - dt); f.cd.sk2 = Math.max(0, f.cd.sk2 - dt); f.cd.atk = Math.max(0, f.cd.atk - dt); f.cd.grab = Math.max(0, f.cd.grab - dt); f.cd.wave = Math.max(0, (f.cd.wave || 0) - dt); f.cd.prison = Math.max(0, (f.cd.prison || 0) - dt); for (const c of ['brK', 'brU', 'brI', 'egK', 'egU', 'egI', 'slK', 'slU']) f.cd[c] = Math.max(0, (f.cd[c] || 0) - dt);
     f.dropT = Math.max(0, f.dropT - dt); f.coyote = Math.max(0, f.coyote - dt);
@@ -253,9 +255,10 @@ export class FightGame {
     if (f.id === 'taiga') this.neoTick(f, dt);
     if (f.act && f.act.type !== 'neo') this.updateAct(f, dt);
     if (f.act && f.act.hold) return;                                // Sally in her car
+    this.kbDepth(f, dt);
 
     // ---- horizontal movement
-    const speed = PHYS.runSpeed * f.def.runMul * f.diff.speed * (f.speedMul || 1);
+    const speed = PHYS.runSpeed * f.def.runMul * f.diff.speed * (f.speedMul || 1) * this.kbSpeed(f);
     const control = !locked && (!f.act || f.act.moveOK);
     if (control) {
       const want = I.x * speed;
@@ -269,7 +272,7 @@ export class FightGame {
 
     // ---- jumping (buffer + coyote + double jump)
     if (!locked && (!f.act || f.act.moveOK) && I.buf.jump) {
-      if (f.grounded || f.coyote > 0) { f.vy = -PHYS.jumpV * f.def.jumpMul; f.grounded = false; f.coyote = 0; f.plat = null; f.jumps = PHYS.maxJumps - 1; delete I.buf.jump; this.emit('jump', f); f.fxJump = 'jump'; this.fx.burst(f.x, f.y, '#9aa', 4, 40, 0.3, 1, 0); }
+      if (f.grounded || f.coyote > 0) { f.vy = -PHYS.jumpV * f.def.jumpMul * this.kbJump(f); f.grounded = false; f.coyote = 0; f.plat = null; f.jumps = PHYS.maxJumps - 1; delete I.buf.jump; this.emit('jump', f); f.fxJump = 'jump'; this.fx.burst(f.x, f.y, '#9aa', 4, 40, 0.3, 1, 0); }
       else if (f.jumps > 0) { f.vy = -PHYS.doubleJumpV * f.def.jumpMul; f.jumps--; delete I.buf.jump; this.emit('jump', f); this.fx.ring(f.x, f.y, '#cfd', 3, 14, 0.25, 1); }
     }
     if (!locked && I.down && f.grounded && f.plat && !f.plat.solid && (!f.act)) { f.dropT = PHYS.dropThrough; f.grounded = false; f.plat = null; f.y += 2; }
@@ -684,7 +687,7 @@ export class FightGame {
     const box = { x: f.dir > 0 ? f.x + h.x : f.x - h.x - h.w, y: f.y + h.y, w: h.w, h: h.h };
     a.box = box;
     for (const v of this.fighters) {
-      if (v === f || !v.alive || a.hit.has(v) || v.invuln > 0) continue;     // one hit per swing per opponent
+      if (v === f || !v.alive || a.hit.has(v) || v.invuln > 0 || !kbLane(f, v)) continue;     // one hit per swing per opponent
       if (overlap(box, v.hurtbox())) {
         a.hit.add(v);
         const before = v.damage;
@@ -736,6 +739,7 @@ export class FightGame {
     if (m) this.fx.dropSince(m);
   }
   resolveHit(att, v, move, hx, hy) {
+    if (att && !kbLane(att, v)) return;                        // andere rij of aan het ontwijken (W/S)
     // Liya: +4% outgoing damage per successful bite (stacks); victims of her bites take +20% per bite (stacks)
     let mul = 1; if (att && att.id === 'liya' && att.liya.dmgStack) mul += att.liya.dmgStack * 0.04; if (v.biteStacks) mul += v.biteStacks * 0.2;
     if (mul !== 1) move = { ...move, dmg: move.dmg * mul };
@@ -1007,5 +1011,5 @@ export class FightGame {
     this.endMatch(att, tgt, 'finisher'); this.endDelay = 0.01; this.timeScale = 1;
   }
 }
-Object.assign(FightGame.prototype, mischaMethods, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods, vaaMethods);
+Object.assign(FightGame.prototype, mischaMethods, neoMethods, ayaMethods, abiMethods, paulaMethods, elMethods, kaelMethods, aseMethods, liaMethods, sakuraMethods, chloeMethods, bramMethods, beachMethods, eggiMethods, sallyMethods, venomMethods, venomCineMethods, liyaMethods, vaaMethods, kbMethods);
 FightGame.prototype.liaPlatforms = ARENA.platforms;

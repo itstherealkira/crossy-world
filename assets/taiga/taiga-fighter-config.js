@@ -55,6 +55,20 @@ export const ARENA = {
   ],
 };
 
+// ---- Maps: ARENA wordt in-place aangepast (andere modules houden verwijzingen vast) ----
+const NIGHT = { name: ARENA.name, spawns: ARENA.spawns, respawnPoint: ARENA.respawnPoint, platforms: ARENA.platforms.map((p) => ({ ...p })) };
+export const MAPS = {
+  night: NIGHT,
+  keyboard: { name: 'CLACK CITY', depth: true, spawns: [{ x: 170, y: 130 }, { x: 310, y: 130 }], respawnPoint: { x: 240, y: 40 },
+    platforms: [{ id: 'main', x1: 58, x2: 428, y: 167, solid: true }] },
+};
+export function applyMap(id) {
+  const m = MAPS[id] || NIGHT, [main, ...rest] = m.platforms;
+  ARENA.platforms.splice(1, ARENA.platforms.length, ...rest.map((p) => ({ ...p })));
+  delete ARENA.platforms[0].solid; Object.assign(ARENA.platforms[0], main);
+  Object.assign(ARENA, { id: MAPS[id] ? id : 'night', name: m.name, depth: !!m.depth, spawns: m.spawns, respawnPoint: m.respawnPoint });
+}
+
 // ---- Character catalogue (extendable: add an entry + a draw function in taiga-fighter-render.js) ----
 export const CHARACTERS = {
   taiga: {

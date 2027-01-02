@@ -33,7 +33,7 @@ export class Lockstep {
   constructor(me, round, seed, send) {
     this.me = me; this.round = round; this.rng = seeded(seed); this.send = send; this.frame = 0; this.sent = DELAY; this.acc = 0; this.desync = false;
     this.inputs = [new Map(), new Map()]; this.hashes = new Map(); this.presses = []; this.skip = false; this.stall = 0;
-    for (let i = 0; i < DELAY; i++) for (const m of this.inputs) m.set(i, { x: 0, d: false, p: [] });
+    for (let i = 0; i < DELAY; i++) for (const m of this.inputs) m.set(i, { x: 0, z: 0, d: false, p: [] });
   }
   receive(m) {
     if (m.r !== this.round) return;
@@ -45,14 +45,14 @@ export class Lockstep {
     let n = 0;
     while (this.acc >= STEP && n < 6) {
       if (this.sent <= this.frame + DELAY) {
-        const m = { t: 'in', r: this.round, f: this.sent++, x: local.x, d: local.down, p: this.presses.splice(0), s: this.skip };
+        const m = { t: 'in', r: this.round, f: this.sent++, x: local.x, z: local.z, d: local.down, p: this.presses.splice(0), s: this.skip };
         this.skip = false; this.inputs[this.me].set(m.f, m); this.send(m);
       }
       const a = this.inputs[0].get(this.frame), b = this.inputs[1].get(this.frame);
       if (!a || !b) { this.stall += dt; return; }
       this.stall = 0;
       withRandom(this.rng, () => {
-        [a, b].forEach((inp, i) => { const f = game.fighters[i]; f.in.x = inp.x; f.in.down = inp.d; inp.p.forEach((k) => f.press(k)); });
+        [a, b].forEach((inp, i) => { const f = game.fighters[i]; f.in.x = inp.x; f.in.z = inp.z; f.in.down = inp.d; inp.p.forEach((k) => f.press(k)); });
         if (a.s || b.s) game.skipEntrance();
         game.step(STEP);
       });
@@ -62,7 +62,7 @@ export class Lockstep {
     }
   }
   check(game) {
-    const h = game.fighters.map((f) => [Math.round(f.x), Math.round(f.y), Math.round(f.damage), f.stocks].join()).join('|'), other = this.hashes.get(this.frame);
+    const h = game.fighters.map((f) => [Math.round(f.x), Math.round(f.y), Math.round(f.damage), f.stocks, Math.round((f.z || 0) * 100)].join()).join('|') + '|' + (game.kbBroken ? game.kbBroken.size : 0), other = this.hashes.get(this.frame);
     if (other === undefined) this.hashes.set(this.frame, h); else if (other !== h) this.desync = true;
     this.send({ t: 'hash', r: this.round, f: this.frame, h });
   }

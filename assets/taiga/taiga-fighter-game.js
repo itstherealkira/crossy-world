@@ -2,7 +2,8 @@ import { SS } from './taiga-fighter-config.js';
 // Taiga · THE LAST NIGHT — controller: screens, input, game loop (requestAnimationFrame + fixed physics step),
 // singleplayer ladder, local multiplayer, pause, cleanup. One instance at a time (window.TaigaFighter.current).
 import { mischaPrompt } from './taiga-fighter-mischa.js';
-import { STEP, W, H, CHARACTERS, ROSTER, DIFFICULTY, LADDER_DEFAULT, KEYMAPS, KEYMAP_SOLO_EXTRA, STORE_KEY, KAEL_DEFAULT_WEAPON } from './taiga-fighter-config.js';
+import { STEP, W, H, CHARACTERS, ROSTER, DIFFICULTY, LADDER_DEFAULT, KEYMAPS, KEYMAP_SOLO_EXTRA, STORE_KEY, KAEL_DEFAULT_WEAPON, ARENA, applyMap } from './taiga-fighter-config.js';
+import { MapPick, offY } from './taiga-fighter-keyboard.js';
 import { connect, inviteId, Lockstep, withRandom, withRealRandom, seeded } from './taiga-fighter-net.js';
 import { FightGame } from './taiga-fighter-core.js';
 import { AI } from './taiga-fighter-ai.js';
@@ -12,6 +13,7 @@ import { TouchControls } from './taiga-fighter-mobile.js';
 import { TEMPLATE, Hud, randomTip, buildCards, drawPreview } from './taiga-fighter-ui.js';
 import { TaigaShop } from './taiga-shop-ui.js';
 import { ShopStore, cleanLoadout, ITEMS } from './taiga-shop-data.js';
+import { stageLayers } from './taiga-fighter-render.js';
 import { FightLoad, fightImages } from './taiga-shop-load.js';
 import { LoadScreen } from './taiga-loadscreen.js';
 
@@ -233,14 +235,16 @@ export class TaigaFighterGame {
     else if (this.lock) this.lock.receive(m);
   }
   hostStart() {
-    const msg = { t: 'start', r: ++this.round, seed: crypto.getRandomValues(new Uint32Array(1))[0], players: [this.myPick(), { ...this.guest, human: true }] };
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const msg = { t: 'start', r: ++this.round, seed, map: crypto.getRandomValues(new Uint8Array(1))[0] & 1 ? 'keyboard' : 'night', players: [this.myPick(), { ...this.guest, human: true }] };
     this.net.send(msg); this.startOnline(msg);
   }
   startOnline(msg) {
     this.closePanel(); this.endGame(true); this.round = msg.r;
+    const map = msg.map === 'keyboard' ? 'keyboard' : 'night'; applyMap(map);
     this.lock = new Lockstep(this.me, msg.r, msg.seed, (m) => this.net && this.net.send(m));
     this.game = withRandom(seeded(msg.seed ^ 0x5f3759df), () => new FightGame(msg.players, (n, d) => withRealRandom(() => this.onEvent(n, d)), { entrance: true }));
-    this.dress(msg.players.map((p) => cleanLoadout(p.shop))); this.beginGame(); this.q('.tf-pausebtn').hidden = true;
+    this.pickMap(map, () => { this.dress(msg.players.map((p) => cleanLoadout(p.shop))); this.beginGame(); this.q('.tf-pausebtn').hidden = true; });
   }
   leaveOnline() { this.token = null; this.connecting = false; this.guest = null; this.joinId = null; this.net?.close(); this.net = null; this.lock = null; this.closePanel(); if (inviteId()) history.replaceState(null, '', location.pathname); }
 
@@ -252,15 +256,22 @@ export class TaigaFighterGame {
     this.fightLoad = new FightLoad(this.q('.tf-fightload'), key, fightImages(chars, looks)); this.afterLoad = go;
     this.held.clear(); this.audio.music('silent'); this.show('fightload');
   }
+  /** Eerst beide mappen in beeld, dan de keuze; daarna pas het loading screen. */
+  pickMap(map, go) {
+    applyMap(map);
+    this.fightLoad = new MapPick(this.q('.tf-fightload'), stageLayers(), map, () => this.audio.sfx('tick')); this.afterLoad = go;
+    this.held.clear(); this.audio.music('silent'); this.show('fightload');
+  }
   startFight() {
     this.endGame(true);
+    const map = Math.random() < 0.5 ? 'night' : 'keyboard'; applyMap(map);
     let players;
     if (this.mode === 'multi') players = [{ char: ROSTER[this.picks[0]], human: true, costume: this.costumes[0], weapon: this.weapons[0] }, { char: ROSTER[this.picks[1]], human: true, costume: this.costumes[1], weapon: this.weapons[1] }];
     else { const lad = this.ladder(); const diff = DIFFICULTY[Math.min(DIFFICULTY.length - 1, this.ladderIdx + (this.loops || 0))]; const opp = lad[this.ladderIdx % lad.length]; players = [{ char: ROSTER[this.picks[0]], human: true, costume: this.costumes[0], weapon: this.weapons[0] }, { char: opp, human: false, diff, costume: ROSTER[this.picks[0]] === 'hisoka' ? 1 - this.costumes[0] : opp === 'liya' ? Math.floor(Math.random() * 2) : (Math.random() < 0.5 ? 1 : 0) }]; }
     this.game = new FightGame(players, (n, d) => this.onEvent(n, d), { entrance: true });
     this.game.fighters.forEach((f) => { if (!f.human) f.ai = new AI(f.id === 'akuma' ? 'aggressive' : f.id === 'hisoka' ? 'trickster' : f.id === 'kael' ? 'duelist' : f.id === 'ase' ? 'hooper' : f.id === 'venom' ? 'baller' : f.id === 'liya' ? 'climber' : f.id === 'sally' ? 'driver' : f.id === 'mischa' ? 'hollow' : f.id === 'bram' && f.costume ? 'surfer' : 'tactical'); });
     const wallet = new ShopStore(localStorage), looks = players.map((p, i) => (p.human ? this.looks[i] || wallet.loadout(p.char) : null));
-    this.withLoadScreen(players.map((p) => p.char), looks, () => this.launchFight(players, looks));
+    this.pickMap(map, () => this.withLoadScreen(players.map((p) => p.char), looks, () => this.launchFight(players, looks)));
   }
   launchFight(players, looks) {
     const wallet = new ShopStore(localStorage); this.dress(players.map((p, i) => (p.human ? this.looks[i] || wallet.loadout(p.char) : null)));
@@ -313,7 +324,7 @@ export class TaigaFighterGame {
   onEvent(n, d) {
     const A = this.audio; if (this.destroyed) return;
     switch (n) {
-      case 'go': A.sfx('go'); break; case 'jump': A.sfx('jump'); break; case 'land': break;
+      case 'kb': A.sfx(d); break; case 'go': A.sfx('go'); break; case 'jump': A.sfx('jump'); break; case 'land': break;
       case 'swing': { const mv = d.id; const m = { punchLight: 'punch', punchHeavy: 'punchHeavy', kick: 'kick', comboFinish: 'kickHeavy', kael1: 'punch', kael2: 'punch', kael3: 'punchHeavy', kaelSword: 'sword', kaelPistol: 'kReload', shadowSlash: 'sword', demonRush: 'rush', shadowThrow: 'throw', cardFlick: 'card', cardSlash: 'slice', bungeeGum: 'gum', lia1: 'punch', lia2: 'punch', lia3: 'punchHeavy', liaUp: 'punchHeavy', liaLeap: 'jump', sa1: 'slSwish', sa2: 'slSwish', sa3: 'slSwish', sa4: 'slSwish', sa5: 'slSwish', sa6: 'slSwish', sa7: 'slSwish', sa8: 'slSpin', mj1: 'slSwish', mj2: 'slSwish', mj3: 'slSwish', mj4: 'slSwish', mj7: 'slSwish', mj8: 'slSpin', mh1: 'slSwish', mh2: 'slSwish', mh3: 'slSwish', mh4: 'slSwish', mh5: 'slSpin', mh6: 'slSpin', miDash: 'slSpin', brb1: 'bbSwing', brb2: 'bbSwing', brb3: 'bbSwing', brb4: 'bbSwing', brb5: 'bbSwing', brb6: 'bbSwing' }[mv]; if (m) A.sfx(m); break; }
       case 'hit': this.renderer.cos.hit(d.att, d.v, d.move, d.tier); A.sfx(d.move.sfx && d.move.sfx !== 'knifeHit' ? 'hit' : 'knifeHit'); if (d.speed > 330 || d.tier === 'strong') A.sfx('knock'); break;
       case 'liyaSfx': A.sfx('liya_' + d.k); break;
@@ -452,20 +463,29 @@ export class TaigaFighterGame {
     const game = this.game; if (this.screen !== 'game' || !game) return;
     const r = this.cv.getBoundingClientRect(), cam = game.cam;
     const wx = ((e.clientX - r.left) / r.width * W - W / 2) / cam.zoom + cam.x, wy = ((e.clientY - r.top) / r.height * H - H / 2) / cam.zoom + cam.y;
-    if (game.fighters.some((f) => f.human && mischaPrompt(f) && f.mi && Math.abs(wx - f.mi.x) < 24 && Math.abs(wy - (f.mi.y - 8)) < 26)) this.gameKey(KEYMAPS[0].kick[0]);
+    if (game.fighters.some((f) => f.human && mischaPrompt(f) && f.mi && Math.abs(wx - f.mi.x) < 24 && Math.abs(wy - (f.mi.y - 8 + (ARENA.depth ? offY(f.mi.x, f.z) : 0))) < 26)) this.gameKey(KEYMAPS[0].kick[0]);
   }
   gameKey(code) {
-    if (this.mode === 'online') { for (const m of this.keymapsFor(0)) for (const a of ACTIONS) if (m[a] && m[a].includes(code)) this.lock?.presses.push(PRESS[a]); return; }
+    if (this.mode === 'online') { if (ARENA.depth && (code === 'KeyW' || code === 'ArrowUp')) return; for (const m of this.keymapsFor(0)) for (const a of ACTIONS) if (m[a] && m[a].includes(code)) this.lock?.presses.push(PRESS[a]); return; }
     this.game.fighters.forEach((f, slot) => {
       if (!f.human) return;
-      for (const m of this.keymapsFor(slot)) for (const a of ACTIONS) if (m[a] && m[a].includes(code)) f.press(PRESS[a]);
+      // op CLACK CITY zijn W / pijl-omhoog diepte; springen = Space (P2: rechter Shift of Numpad 0)
+      if (ARENA.depth && this.mode === 'multi' && slot === 1 && (code === 'ShiftRight' || code === 'Numpad0')) f.press('jump');
+      for (const m of this.keymapsFor(slot)) for (const a of ACTIONS) if (m[a] && m[a].includes(code) && !(ARENA.depth && (code === 'KeyW' || code === 'ArrowUp'))) f.press(PRESS[a]);
     });
+  }
+  depthInput(slot) {
+    if (!ARENA.depth) return 0;
+    let z = 0;
+    for (const m of this.keymapsFor(slot)) { if (m.up.some((c) => c !== 'Space' && this.held.has(c))) z = -1; if (m.down.some((c) => this.held.has(c))) z = 1; }
+    if (this.touch && slot === 0 && Math.abs(this.touch.y || 0) > 0.5) z = Math.sign(this.touch.y);
+    return z;
   }
   localInput() {
     let x = 0, down = false;
     for (const m of this.keymapsFor(0)) { if (m.left.some((c) => this.held.has(c))) x -= 1; if (m.right.some((c) => this.held.has(c))) x += 1; if (m.down.some((c) => this.held.has(c))) down = true; }
     if (this.touch) { if (Math.abs(this.touch.x) > Math.abs(x)) x = this.touch.x; down = down || this.touch.down; }
-    return { x: Math.max(-1, Math.min(1, x)), down };
+    return { x: Math.max(-1, Math.min(1, x)), z: this.depthInput(0), down };
   }
   pollInput() {
     const g = this.game; if (!g) return;
@@ -473,7 +493,7 @@ export class TaigaFighterGame {
       if (!f.human) return; let x = 0, down = false;
       for (const m of this.keymapsFor(slot)) { if (m.left.some((c) => this.held.has(c))) x -= 1; if (m.right.some((c) => this.held.has(c))) x += 1; if (m.down.some((c) => this.held.has(c))) down = true; }
       if (slot === 0 && this.touch) { if (Math.abs(this.touch.x) > Math.abs(x)) x = this.touch.x; down = down || this.touch.down; }
-      f.in.x = Math.max(-1, Math.min(1, x)); f.in.down = down;
+      f.in.x = Math.max(-1, Math.min(1, x)); f.in.down = down; f.in.z = this.depthInput(slot);
     });
   }
 

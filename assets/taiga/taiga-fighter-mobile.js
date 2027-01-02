@@ -1,5 +1,6 @@
 // Taiga · THE LAST NIGHT — touch controls: virtual joystick on the left, buttons on the right. Pointer events per finger
 // (real multitouch), touch-action:none (no scroll/zoom), works in Android and iOS browsers.
+import { ARENA } from './taiga-fighter-config.js';
 export class TouchControls {
   constructor(host, getFighter, getGame) {
     this.host = host; this.getF = getFighter; this.getG = getGame; this.x = 0; this.down = false; this.ptr = new Map(); this.js = null; this.dead = false; this.cbs = [];
@@ -35,10 +36,10 @@ export class TouchControls {
     if (e.pointerId !== this.js) return; e.preventDefault();
     let dx = (e.clientX - this.cx) / this.rad, dy = (e.clientY - this.cy) / this.rad; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
     this.knob.style.transform = `translate(${dx * this.rad * 0.55}px, ${dy * this.rad * 0.55}px)`;
-    this.x = Math.abs(dx) < 0.2 ? 0 : dx; this.down = dy > 0.65;
-    if (dy < -0.75 && !this.upLatch) { this.upLatch = true; const f = this.getF(); if (f) f.press('jump'); } if (dy > -0.5) this.upLatch = false;
+    this.x = Math.abs(dx) < 0.2 ? 0 : dx; this.y = dy; this.down = dy > 0.65;
+    if (!ARENA.depth && dy < -0.75 && !this.upLatch) { this.upLatch = true; const f = this.getF(); if (f) f.press('jump'); } if (dy > -0.5) this.upLatch = false;
   }
-  jUp(e) { if (e.pointerId !== this.js) return; this.js = null; this.x = 0; this.down = false; this.upLatch = false; this.knob.style.transform = ''; }
+  jUp(e) { if (e.pointerId !== this.js) return; this.js = null; this.y = 0; this.x = 0; this.down = false; this.upLatch = false; this.knob.style.transform = ''; }
   /** per frame: labels, button visibility, finisher button */
   refresh(f, g) {
     if (!f) return; const kit = f.def.kit;
